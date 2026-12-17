@@ -3761,9 +3761,9 @@ main.site-shell {
 }
 
 .teacher-calendar-create-modal {
-    place-items: center end;
-    background: rgba(15, 23, 42, 0.16);
-    backdrop-filter: blur(1px);
+    place-items: center;
+    background: rgba(15, 23, 42, 0.42);
+    backdrop-filter: blur(4px);
 }
 
 .teacher-calendar-create-modal [hidden] {
@@ -3771,7 +3771,10 @@ main.site-shell {
 }
 
 .teacher-calendar-create-modal .teacher-calendar-create-card {
-    margin-right: clamp(8px, 4vw, 64px);
+    margin: 0 auto;
+    width: min(460px, 100%);
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
 }
 
 .teacher-calendar-create-card h3 {
