@@ -191,10 +191,23 @@ async function testAppsScriptConnection() {
     return callAppsScript("test", {}, { allowGet: true });
 }
 
-async function fetchBusyBlocksFromAppsScript({ days = 30, timeZone = "Africa/Cairo", includeTeacherDetails = false, force = false } = {}) {
+function resolveFallbackTimeZone(preferred = "") {
+    if (typeof preferred === "string" && preferred.trim()) return preferred.trim();
+    if (typeof window !== "undefined" && typeof window.bookingSettings?.timezone === "string" && window.bookingSettings.timezone.trim()) {
+        return window.bookingSettings.timezone.trim();
+    }
+    try {
+        return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    } catch {
+        return "UTC";
+    }
+}
+
+async function fetchBusyBlocksFromAppsScript({ days = 30, timeZone = "", includeTeacherDetails = false, force = false } = {}) {
+    const resolvedTimeZone = resolveFallbackTimeZone(timeZone);
     return callAppsScript(
         includeTeacherDetails ? "getTeacherBusy" : "getBusy",
-        { days, timeZone, fresh: force === true },
+        { days, timeZone: resolvedTimeZone, fresh: force === true },
         { allowGet: !includeTeacherDetails }
     );
 }
@@ -299,7 +312,7 @@ async function syncPendingBookingsViaAppsScript({ limit = 10 } = {}) {
                 bookingId: doc.id,
                 slot: booking.slot,
                 durationMinutes: booking.slotMinutes || window.bookingSettings?.slotMinutes || 50,
-                timeZone: booking.timezone || window.bookingSettings?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Cairo",
+                timeZone: resolveFallbackTimeZone(booking.timezone || ""),
                 name: booking.name || "",
                 email: booking.email || "",
                 phone: booking.phone || "",

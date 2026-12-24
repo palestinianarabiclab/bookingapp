@@ -5041,3 +5041,105 @@ main.site-shell {
     content-visibility: auto;
     contain-intrinsic-size: auto 480px;
 }
+
+/* Teacher Timezone Controls (Auto / Manual) */
+.teacher-tz-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.teacher-tz-field > label:first-child {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.teacher-tz-auto-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+    cursor: pointer;
+    user-select: none;
+    color: var(--muted);
+}
+
+.teacher-tz-auto-inline input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+    accent-color: var(--primary, #0f766e);
+    cursor: pointer;
+}
+
+.teacher-tz-mode-switch {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 5px;
+    border-radius: 14px;
+    background: rgba(15, 118, 110, 0.08);
+    border: 1px solid rgba(15, 118, 110, 0.16);
+    width: fit-content;
+    max-width: 100%;
+}
+
+.teacher-tz-mode-btn {
+    appearance: none;
+    border: 0;
+    border-radius: 10px;
+    padding: 9px 16px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--muted);
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.teacher-tz-mode-btn:hover {
+    color: var(--ink);
+}
+
+.teacher-tz-mode-btn.is-active {
+    background: #ffffff;
+    color: var(--primary, #0f766e);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.teacher-tz-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(15, 118, 110, 0.06);
+    border: 1px solid rgba(15, 118, 110, 0.15);
+    color: var(--ink);
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+
+.teacher-tz-summary__badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    text-transform: uppercase;
+    background: #0f766e;
+    color: #ffffff;
+}
+
+.teacher-tz-summary__badge--manual {
+    background: #475569;
+}
+
+.field select:disabled {
+    opacity: 0.72;
+    background: #f3f1ec;
+    cursor: not-allowed;
+}

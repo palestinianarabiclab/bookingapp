@@ -4,7 +4,7 @@ import {
     ensureBookingSettingsShape,
     getDefaultBookingSettings,
     saveBookingSettingsToCloud,
-} from "./logic/bookingSettingsStore.js";
+} from "./logic/bookingSettingsStore.js?v=20261224-phase4-tz";
 import {
     createInitialContactSettings,
     saveContactSettingsToCloud,
@@ -12,7 +12,7 @@ import {
 } from "./logic/contactSettingsStore.js";
 import {
     submitGuestBooking,
-} from "./logic/guestBookingFlow.js?v=20260810-trial-whatsapp-v2";
+} from "./logic/guestBookingFlow.js?v=20261224-phase4-tz";
 import {
     getAvailableLessonCredits,
     getBookingSlotClaimIds,
@@ -66,7 +66,6 @@ import {
 } from "./logic/profileAndReviewsStore.js?v=20260726-review-order-v1";
 
 const DAY_KEYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const DEFAULT_TIMEZONE = "Africa/Cairo";
 const GOOGLE_BUSY_REFRESH_MS = 15 * 60 * 1000;
 const STUDENT_CHANGE_CUTOFF_MS = 12 * 60 * 60 * 1000;
 const BUSY_BLOCKS_CACHE_MS = 60000;
@@ -258,6 +257,13 @@ function cacheDom() {
         "teacherAuthMsg",
         "teacherDashboard",
         "teacherTimezone",
+        "teacherTimezoneAutoInline",
+        "teacherTimezoneForm",
+        "teacherTzModeAutoBtn",
+        "teacherTzModeManualBtn",
+        "teacherTimezoneSettingsSelect",
+        "teacherTimezoneSummary",
+        "teacherTimezoneMsg",
         "teacherSlotMinutes",
         "teacherBreakMinutes",
         "teacherDaysGrid",
@@ -551,16 +557,34 @@ function isAlreadyDeletedCalendarEvent(result) {
         || message.includes("does not exist");
 }
 
-function getLocalTimezone() {
+function isValidTimezone(timeZone) {
+    if (typeof timeZone !== "string" || !timeZone.trim()) return false;
     try {
-        return Intl.DateTimeFormat().resolvedOptions().timeZone || DEFAULT_TIMEZONE;
+        Intl.DateTimeFormat("en-US", { timeZone: timeZone.trim() }).format(new Date());
+        return true;
     } catch {
-        return DEFAULT_TIMEZONE;
+        return false;
     }
 }
 
+function getLocalTimezone() {
+    try {
+        const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if (isValidTimezone(detected)) return detected;
+    } catch {}
+    return "UTC";
+}
+
+function getTeacherTimezoneMode() {
+    return state.bookingSettings?.timezoneMode === "manual" ? "manual" : "auto";
+}
+
 function getTeacherTimezone() {
-    return state.bookingSettings.timezone || DEFAULT_TIMEZONE;
+    const saved = typeof state.bookingSettings?.timezone === "string"
+        ? state.bookingSettings.timezone.trim()
+        : "";
+    if (isValidTimezone(saved)) return saved;
+    return getLocalTimezone();
 }
 
 function formatTimezoneGmt(timeZone) {
@@ -579,6 +603,132 @@ function formatTimezoneGmt(timeZone) {
 
 function getDisplayTimezone() {
     return state.studentTimezone || getLocalTimezone();
+}
+
+function getSupportedTimezones(extraTimezones = []) {
+    let allTimezones = [];
+    try {
+        if (typeof Intl !== "undefined" && typeof Intl.supportedValuesOf === "function") {
+            allTimezones = Intl.supportedValuesOf("timeZone");
+        }
+    } catch (e) {
+        console.warn("Intl.supportedValuesOf is not supported, using fallback.", e);
+    }
+    if (!allTimezones || allTimezones.length === 0) {
+        allTimezones = [
+            "Africa/Algiers", "Africa/Cairo", "Africa/Casablanca", "Africa/Harare", "Africa/Johannesburg", "Africa/Nairobi",
+            "America/Anchorage", "America/Argentina/Buenos_Aires", "America/Bogota", "America/Caracas", "America/Chicago",
+            "America/Denver", "America/Halifax", "America/Los_Angeles", "America/Mexico_City", "America/New_York",
+            "America/Phoenix", "America/Santiago", "America/Sao_Paulo", "America/St_Johns", "America/Toronto", "America/Vancouver",
+            "Asia/Almaty", "Asia/Amman", "Asia/Baghdad", "Asia/Baku", "Asia/Bangkok", "Asia/Beirut",
+            "Asia/Colombo", "Asia/Damascus", "Asia/Dhaka", "Asia/Dubai", "Asia/Gaza", "Asia/Hong_Kong", "Asia/Jakarta",
+            "Asia/Jerusalem", "Asia/Kabul", "Asia/Karachi", "Asia/Kolkata", "Asia/Kuwait", "Asia/Manila", "Asia/Nicosia",
+            "Asia/Qatar", "Asia/Riyadh", "Asia/Seoul", "Asia/Shanghai", "Asia/Singapore", "Asia/Taipei", "Asia/Tashkent",
+            "Asia/Tbilisi", "Asia/Tehran", "Asia/Tokyo", "Asia/Yerevan",
+            "Atlantic/Azores", "Atlantic/Canary",
+            "Australia/Adelaide", "Australia/Brisbane", "Australia/Darwin", "Australia/Melbourne", "Australia/Perth", "Australia/Sydney",
+            "Europe/Amsterdam", "Europe/Athens", "Europe/Belgrade", "Europe/Berlin", "Europe/Brussels", "Europe/Bucharest",
+            "Europe/Budapest", "Europe/Copenhagen", "Europe/Dublin", "Europe/Helsinki", "Europe/Istanbul", "Europe/Kiev",
+            "Europe/Lisbon", "Europe/London", "Europe/Madrid", "Europe/Moscow", "Europe/Oslo", "Europe/Paris", "Europe/Prague",
+            "Europe/Rome", "Europe/Stockholm", "Europe/Vienna", "Europe/Warsaw", "Europe/Zurich",
+            "Pacific/Auckland", "Pacific/Chatham", "Pacific/Fiji", "Pacific/Honolulu", "Pacific/Kiritimati", "Pacific/Pago_Pago"
+        ];
+    }
+    const uniqueTzSet = new Set(allTimezones);
+    extraTimezones.forEach((tz) => {
+        if (isValidTimezone(tz)) uniqueTzSet.add(tz.trim());
+    });
+    return Array.from(uniqueTzSet).sort((a, b) => a.localeCompare(b));
+}
+
+function populateTimezoneSelect(selectEl, selectedTz) {
+    if (!selectEl) return;
+    const sortedTimezones = getSupportedTimezones([selectedTz, getLocalTimezone()]);
+    selectEl.innerHTML = "";
+    sortedTimezones.forEach((tz) => {
+        const option = document.createElement("option");
+        option.value = tz;
+        option.textContent = `${tz.replace(/_/g, " ")} (${formatTimezoneGmt(tz)})`;
+        if (tz === selectedTz) option.selected = true;
+        selectEl.appendChild(option);
+    });
+}
+
+function formatCurrentClockInTimezone(timeZone) {
+    try {
+        return new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", timeZone });
+    } catch {
+        return "";
+    }
+}
+
+function syncTeacherTimezoneUi({ mode = getTeacherTimezoneMode(), timezone } = {}) {
+    const resolvedMode = mode === "manual" ? "manual" : "auto";
+    const isAuto = resolvedMode === "auto";
+    const detectedTz = getLocalTimezone();
+    const resolvedTz = isAuto
+        ? detectedTz
+        : (isValidTimezone(timezone) ? timezone.trim() : getTeacherTimezone());
+
+    [els.teacherTimezone, els.teacherTimezoneSettingsSelect].forEach((selectEl) => {
+        if (!selectEl) return;
+        const hasOption = Array.from(selectEl.options || []).some((opt) => opt.value === resolvedTz);
+        if (!hasOption) populateTimezoneSelect(selectEl, resolvedTz);
+        selectEl.value = resolvedTz;
+        selectEl.disabled = isAuto;
+    });
+
+    if (els.teacherTimezoneAutoInline) els.teacherTimezoneAutoInline.checked = isAuto;
+    if (els.teacherTzModeAutoBtn) {
+        els.teacherTzModeAutoBtn.classList.toggle("is-active", isAuto);
+        els.teacherTzModeAutoBtn.setAttribute("aria-pressed", String(isAuto));
+    }
+    if (els.teacherTzModeManualBtn) {
+        els.teacherTzModeManualBtn.classList.toggle("is-active", !isAuto);
+        els.teacherTzModeManualBtn.setAttribute("aria-pressed", String(!isAuto));
+    }
+    if (els.teacherTimezoneSummary) {
+        const displayName = resolvedTz.replace(/_/g, " ");
+        const gmt = formatTimezoneGmt(resolvedTz);
+        const clock = formatCurrentClockInTimezone(resolvedTz);
+        const badgeClass = isAuto ? "teacher-tz-summary__badge" : "teacher-tz-summary__badge teacher-tz-summary__badge--manual";
+        const badgeLabel = isAuto ? "Automatic" : "Manual";
+        const detail = isAuto
+            ? "Synced automatically with this device."
+            : `Pinned manually (this device: ${detectedTz.replace(/_/g, " ")}).`;
+        els.teacherTimezoneSummary.innerHTML = `
+            <span class="${badgeClass}">${badgeLabel}</span>
+            <strong>${escapeHtml(displayName)}</strong>
+            <span>(${escapeHtml(gmt)})${clock ? ` · ${escapeHtml(clock)}` : ""}</span>
+            <span class="small-note" style="margin: 0;">${escapeHtml(detail)}</span>
+        `;
+    }
+}
+
+function initializeTeacherTimezoneSelectors() {
+    const initialTz = getTeacherTimezone();
+    populateTimezoneSelect(els.teacherTimezone, initialTz);
+    populateTimezoneSelect(els.teacherTimezoneSettingsSelect, initialTz);
+    syncTeacherTimezoneUi();
+}
+
+async function syncAutoTeacherTimezoneIfNeeded({ persist = true } = {}) {
+    if (state.teacherRole !== "teacher") return false;
+    if (getTeacherTimezoneMode() !== "auto") return false;
+    const detectedTz = getLocalTimezone();
+    if (!isValidTimezone(detectedTz)) return false;
+    const currentTz = typeof state.bookingSettings?.timezone === "string"
+        ? state.bookingSettings.timezone.trim()
+        : "";
+    if (currentTz === detectedTz && state.bookingSettings?.timezoneMode === "auto") {
+        return false;
+    }
+    state.bookingSettings.timezone = detectedTz;
+    state.bookingSettings.timezoneMode = "auto";
+    if (persist) {
+        await saveTeacherSettings();
+    }
+    return true;
 }
 
 function initializeStudentTimezoneSelector() {
@@ -1480,7 +1630,7 @@ async function loadPublicSettings({ force = false } = {}) {
         const publicSnap = await window.db.collection("bookingSettings").doc("primary").get();
         const publicData = publicSnap.exists ? (publicSnap.data() || {}) : {};
         state.bookingSettings = ensureBookingSettingsShape({
-            ...getDefaultBookingSettings(DEFAULT_TIMEZONE),
+            ...getDefaultBookingSettings(""),
             ...publicData,
         });
         state.contactSettings = {
@@ -5142,7 +5292,7 @@ function renderTeacherDays() {
 }
 
 function syncTeacherFormFields() {
-    if (els.teacherTimezone) els.teacherTimezone.value = state.bookingSettings.timezone || getTeacherTimezone();
+    syncTeacherTimezoneUi();
     if (els.teacherSlotMinutes) els.teacherSlotMinutes.value = String(state.bookingSettings.slotMinutes || 50);
     if (els.teacherBreakMinutes) els.teacherBreakMinutes.value = String(state.bookingSettings.breakMinutes || 10);
     if (els.teacherWhatsapp) els.teacherWhatsapp.value = state.contactSettings.whatsapp || "";
@@ -5478,7 +5628,7 @@ async function refreshTeacherDashboard() {
         ? Number(teacherData.revenueTotal)
         : 210;
     state.bookingSettings = ensureBookingSettingsShape({
-        ...getDefaultBookingSettings(getTeacherTimezone()),
+        ...getDefaultBookingSettings(""),
         ...(teacherData.bookingSettings || {}),
     });
     state.contactSettings = {
@@ -5486,10 +5636,12 @@ async function refreshTeacherDashboard() {
         ...(teacherData.contactSettings || {}),
     };
     window.bookingSettings = state.bookingSettings;
-    if (removeExpiredExceptions() > 0) {
+    const autoTimezoneChanged = await syncAutoTeacherTimezoneIfNeeded({ persist: false });
+    const removedExpired = removeExpiredExceptions();
+    if (autoTimezoneChanged || removedExpired > 0) {
         await saveTeacherSettings();
     }
-    await refreshRuntimeBusyBlocks();
+    await refreshRuntimeBusyBlocks({ force: autoTimezoneChanged });
     syncTeacherFormFields();
     await refreshTeacherBookings();
     await refreshGoogleCalendarStatus();
@@ -8220,12 +8372,86 @@ function wireTeacherActions() {
         }
     });
 
+    const setTeacherTimezoneDraft = (mode, timezone) => {
+        syncTeacherTimezoneUi({ mode, timezone });
+    };
+
+    els.teacherTzModeAutoBtn?.addEventListener("click", () => {
+        setTeacherTimezoneDraft("auto", getLocalTimezone());
+    });
+
+    els.teacherTzModeManualBtn?.addEventListener("click", () => {
+        const current = els.teacherTimezoneSettingsSelect?.value || getTeacherTimezone();
+        setTeacherTimezoneDraft("manual", current);
+    });
+
+    els.teacherTimezoneSettingsSelect?.addEventListener("change", (event) => {
+        setTeacherTimezoneDraft("manual", event.target.value);
+    });
+
+    els.teacherTimezoneAutoInline?.addEventListener("change", (event) => {
+        const isAuto = Boolean(event.target.checked);
+        const current = isAuto ? getLocalTimezone() : (els.teacherTimezone?.value || getTeacherTimezone());
+        setTeacherTimezoneDraft(isAuto ? "auto" : "manual", current);
+    });
+
+    els.teacherTimezone?.addEventListener("change", (event) => {
+        setTeacherTimezoneDraft("manual", event.target.value);
+    });
+
+    els.teacherTimezoneForm?.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const submitter = event.submitter;
+        try {
+            await withButtonLoading(submitter, "Saving...", async () => {
+                const isAuto = els.teacherTzModeAutoBtn?.classList.contains("is-active") ?? (els.teacherTimezoneAutoInline?.checked ?? true);
+                const nextMode = isAuto ? "auto" : "manual";
+                const candidateTz = isAuto
+                    ? getLocalTimezone()
+                    : (els.teacherTimezoneSettingsSelect?.value || "").trim();
+                if (!isValidTimezone(candidateTz)) {
+                    throw new Error("Please select a valid timezone.");
+                }
+                const prevTz = state.bookingSettings.timezone;
+                const prevMode = getTeacherTimezoneMode();
+                const changed = prevTz !== candidateTz || prevMode !== nextMode;
+
+                state.bookingSettings.timezone = candidateTz;
+                state.bookingSettings.timezoneMode = nextMode;
+
+                await saveTeacherSettings();
+                syncTeacherTimezoneUi();
+                renderExceptions();
+                await refreshRuntimeBusyBlocks({ force: changed });
+                await refreshTeacherBookings();
+                renderTeacherWeekCalendar();
+                await renderBookingCalendar();
+            });
+            const modeLabel = getTeacherTimezoneMode() === "auto" ? "Automatic (device)" : "Manual";
+            setStatus(els.teacherTimezoneMsg, `Timezone saved: ${getTeacherTimezone().replace(/_/g, " ")} (${modeLabel}).`, "success");
+        } catch (error) {
+            setStatus(els.teacherTimezoneMsg, error.message || "Could not save timezone.", "error");
+        }
+    });
+
     els.availabilityForm?.addEventListener("submit", async (event) => {
         event.preventDefault();
         const submitter = event.submitter;
         try {
             await withButtonLoading(submitter, "Saving...", async () => {
-                state.bookingSettings.timezone = (els.teacherTimezone?.value || "").trim() || DEFAULT_TIMEZONE;
+                const isAuto = Boolean(els.teacherTimezoneAutoInline?.checked);
+                const nextMode = isAuto ? "auto" : "manual";
+                const nextTimezone = isAuto
+                    ? getLocalTimezone()
+                    : (els.teacherTimezone?.value || "").trim();
+                if (!isValidTimezone(nextTimezone)) {
+                    throw new Error("Please select a valid timezone.");
+                }
+                const timezoneChanged = state.bookingSettings.timezone !== nextTimezone
+                    || getTeacherTimezoneMode() !== nextMode;
+
+                state.bookingSettings.timezone = nextTimezone;
+                state.bookingSettings.timezoneMode = nextMode;
                 state.bookingSettings.slotMinutes = Number(els.teacherSlotMinutes?.value || 50);
                 state.bookingSettings.breakMinutes = Number(els.teacherBreakMinutes?.value || 10);
                 state.bookingSettings.totalSlotMinutes = state.bookingSettings.slotMinutes + state.bookingSettings.breakMinutes;
@@ -8239,7 +8465,13 @@ function wireTeacherActions() {
                 });
 
                 await saveTeacherSettings();
-                await refreshRuntimeBusyBlocks();
+                syncTeacherTimezoneUi();
+                renderExceptions();
+                await refreshRuntimeBusyBlocks({ force: timezoneChanged });
+                if (timezoneChanged) {
+                    await refreshTeacherBookings();
+                }
+                renderTeacherWeekCalendar();
                 await renderBookingCalendar();
             });
             setStatus(els.availabilityMsg, "Availability saved for both teacher and public booking settings.", "success");
@@ -8253,6 +8485,8 @@ function wireTeacherActions() {
             state.bookingSettings = getDefaultBookingSettings(getLocalTimezone());
             await saveTeacherSettings();
             syncTeacherFormFields();
+            await refreshRuntimeBusyBlocks({ force: true });
+            renderTeacherWeekCalendar();
             await renderBookingCalendar();
             setStatus(els.availabilityMsg, "Availability reset to default.", "success");
         });
@@ -9525,6 +9759,7 @@ async function init() {
     syncResponsiveWelcomeLayout();
     window.addEventListener("resize", syncResponsiveWelcomeLayout);
     initializeStudentTimezoneSelector();
+    initializeTeacherTimezoneSelectors();
     buildTeacherScheduleUi();
     renderReviewsUi();
     updateStudentOfferUi();

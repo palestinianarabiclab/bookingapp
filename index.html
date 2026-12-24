@@ -70,7 +70,7 @@
     <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://apis.google.com" crossorigin />
     <link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com" />
-    <link rel="stylesheet" href="styles.css?v=20261224-perf-phase3" />
+    <link rel="stylesheet" href="styles.css?v=20261224-phase4-tz" />
     <link rel="icon"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Ctext x='32' y='41' font-size='26' text-anchor='middle' fill='%23f8fafc' font-family='Arial, sans-serif'%3ELS%3C/text%3E%3C/svg%3E" />
 
@@ -929,10 +929,14 @@
                         </p>
                         <form id="availabilityForm" class="form-stack">
                             <div class="inline-fields">
-                                <label class="field">
-                                    <span>Timezone</span>
-                                    <input id="teacherTimezone" type="text" placeholder="Africa/Cairo" />
-                                </label>
+                                <div class="field teacher-tz-field">
+                                    <label for="teacherTimezone">Timezone</label>
+                                    <select id="teacherTimezone" aria-label="Teacher Timezone"></select>
+                                    <label class="small-note teacher-tz-auto-inline">
+                                        <input type="checkbox" id="teacherTimezoneAutoInline" checked />
+                                        <span>Auto-detect from device</span>
+                                    </label>
+                                </div>
                                 <label class="field">
                                     <span>Session Length (Minutes)</span>
                                     <input id="teacherSlotMinutes" type="number" min="30" max="180" step="5" />
@@ -1074,6 +1078,34 @@
 
                 <!-- TAB 5: SETTINGS & INTEGRATIONS -->
                 <div id="tab-settings" class="teacher-tab-content" role="tabpanel" hidden>
+                    <section class="teacher-editor__section">
+                        <h4>Teacher Location &amp; Timezone</h4>
+                        <p class="teacher-edit-note">
+                            Set how your schedule timezone is determined. Your weekly availability hours stay the same in your active timezone, and student-facing times adjust automatically.
+                        </p>
+                        <form id="teacherTimezoneForm" class="form-stack">
+                            <div class="teacher-tz-mode-switch" role="group" aria-label="Timezone detection mode">
+                                <button type="button" id="teacherTzModeAutoBtn" class="teacher-tz-mode-btn is-active" data-teacher-tz-mode="auto" aria-pressed="true">
+                                    Automatic (Device)
+                                </button>
+                                <button type="button" id="teacherTzModeManualBtn" class="teacher-tz-mode-btn" data-teacher-tz-mode="manual" aria-pressed="false">
+                                    Manual
+                                </button>
+                            </div>
+                            <label class="field">
+                                <span>Active Timezone</span>
+                                <select id="teacherTimezoneSettingsSelect" aria-label="Active Teacher Timezone"></select>
+                            </label>
+                            <div id="teacherTimezoneSummary" class="teacher-tz-summary" aria-live="polite">
+                                Detecting timezone...
+                            </div>
+                            <div class="action-row">
+                                <button type="submit" class="btn btn--primary">Save Timezone</button>
+                            </div>
+                            <p id="teacherTimezoneMsg" class="status-line"></p>
+                        </form>
+                    </section>
+
                     <section class="teacher-editor__section">
                         <h4>Preply Profile Settings</h4>
                         <p class="teacher-edit-note">
@@ -1797,7 +1829,7 @@
 
     <script src="./js/firebase-bootstrap.js" defer></script>
 
-    <script type="module" src="./js/app.js?v=20261224-perf-phase3"></script>
+    <script type="module" src="./js/app.js?v=20261224-phase4-tz"></script>
 </body>
 
 </html>

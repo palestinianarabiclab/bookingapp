@@ -25,6 +25,7 @@ function getTeacherDocRef(db, uid) {
 export function createInitialBookingSettings() {
     return {
         timezone: "",
+        timezoneMode: "auto",
         slotMinutes: 50,
         breakMinutes: 10,
         totalSlotMinutes: 60,
@@ -41,9 +42,10 @@ export function createInitialBookingSettings() {
     };
 }
 
-export function getDefaultBookingSettings(timezoneHint = "Africa/Cairo") {
+export function getDefaultBookingSettings(timezoneHint = "") {
     return {
-        timezone: timezoneHint,
+        timezone: typeof timezoneHint === "string" ? timezoneHint : "",
+        timezoneMode: "auto",
         slotMinutes: 50,
         breakMinutes: 10,
         totalSlotMinutes: 60,
@@ -65,6 +67,7 @@ export function ensureBookingSettingsShape(settings) {
     if (!next.breakMinutes) next.breakMinutes = 10;
     if (!next.totalSlotMinutes) next.totalSlotMinutes = next.slotMinutes + next.breakMinutes;
     if (typeof next.timezone !== "string") next.timezone = "";
+    next.timezoneMode = next.timezoneMode === "manual" ? "manual" : "auto";
     next.courseOffers = {
         ...base.courseOffers,
         ...(next.courseOffers || {}),
