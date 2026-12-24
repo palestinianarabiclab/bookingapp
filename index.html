@@ -802,6 +802,10 @@
                         <span class="tab-icon">⭐</span>
                         <span class="tab-label">Reviews</span>
                     </button>
+                    <button type="button" class="teacher-tab-btn" data-teacher-tab="tab-analytics" role="tab" aria-selected="false" aria-controls="tab-analytics">
+                        <span class="tab-icon">📈</span>
+                        <span class="tab-label">Analytics</span>
+                    </button>
                     <button type="button" class="teacher-tab-btn" data-teacher-tab="tab-settings" role="tab" aria-selected="false" aria-controls="tab-settings">
                         <span class="tab-icon">⚙️</span>
                         <span class="tab-label">Settings</span>
@@ -1108,6 +1112,75 @@
                                 <button type="button" id="toggleAdminReviewsListBtn" class="btn btn--ghost btn--small">Hide List</button>
                             </div>
                             <div id="teacherReviewsAdminList" class="reviews-grid"></div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- TAB: VISITOR ANALYTICS & ERRORS -->
+                <div id="tab-analytics" class="teacher-tab-content" role="tabpanel" hidden>
+                    <section class="teacher-editor__section">
+                        <div class="analytics-header">
+                            <div>
+                                <h4>📈 Visitor Analytics &amp; Site Health</h4>
+                                <p class="teacher-edit-note" id="analyticsStatusMsg">Track visitors, countries, clicks, time on page, and any errors encountered.</p>
+                            </div>
+                            <div class="analytics-controls">
+                                <select id="analyticsRangeSelect" aria-label="Analytics time range">
+                                    <option value="today">Today</option>
+                                    <option value="7d" selected>Last 7 days</option>
+                                    <option value="30d">Last 30 days</option>
+                                    <option value="all">All time</option>
+                                </select>
+                                <button id="refreshAnalyticsBtn" type="button" class="btn btn--outline btn--small">Refresh</button>
+                            </div>
+                        </div>
+
+                        <div class="analytics-kpi-grid">
+                            <div class="analytics-kpi-card">
+                                <span class="analytics-kpi-label">Total Visits</span>
+                                <strong class="analytics-kpi-val" id="analyticsTotalVisitsVal">0</strong>
+                                <small class="analytics-kpi-sub" id="analyticsUniqueSub">0 unique visitors</small>
+                            </div>
+                            <div class="analytics-kpi-card">
+                                <span class="analytics-kpi-label">Avg. Time on Page</span>
+                                <strong class="analytics-kpi-val" id="analyticsAvgDurationVal">0s</strong>
+                                <small class="analytics-kpi-sub">Active engagement</small>
+                            </div>
+                            <div class="analytics-kpi-card">
+                                <span class="analytics-kpi-label">Top Country</span>
+                                <strong class="analytics-kpi-val analytics-kpi-val--sm" id="analyticsTopCountryVal">—</strong>
+                                <small class="analytics-kpi-sub">Most visitors from</small>
+                            </div>
+                            <div class="analytics-kpi-card">
+                                <span class="analytics-kpi-label">Visitor Errors</span>
+                                <strong class="analytics-kpi-val" id="analyticsErrorsVal">0</strong>
+                                <small class="analytics-kpi-sub">Issues reported</small>
+                            </div>
+                        </div>
+
+                        <div class="analytics-panels-grid">
+                            <div class="analytics-panel">
+                                <h5>🌍 Visitors by Country</h5>
+                                <div id="analyticsCountriesList" class="analytics-bar-list"></div>
+                            </div>
+                            <div class="analytics-panel">
+                                <h5>🖱️ Most Clicked Buttons &amp; Sections</h5>
+                                <div id="analyticsClicksList" class="analytics-bar-list"></div>
+                            </div>
+                            <div class="analytics-panel">
+                                <h5>📱 Devices &amp; Traffic Sources</h5>
+                                <div id="analyticsDevicesList" class="analytics-bar-list"></div>
+                            </div>
+                        </div>
+
+                        <div class="analytics-panel analytics-panel--full">
+                            <h5>⚠️ Visitor Errors &amp; Issues Log</h5>
+                            <div id="analyticsErrorsList" class="analytics-errors-list"></div>
+                        </div>
+
+                        <div class="analytics-panel analytics-panel--full">
+                            <h5>🕒 Recent Visits</h5>
+                            <div id="analyticsRecentVisitsList" class="analytics-visits-list"></div>
                         </div>
                     </section>
                 </div>

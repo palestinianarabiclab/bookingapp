@@ -849,5 +849,42 @@ service cloud.firestore {
           request.resource.data.email == request.auth.token.email);
       allow read, update, delete: if isTeacher();
     }
+
+    match /siteAnalytics/{sessionId} {
+      allow create, update: if sessionId.size() <= 80 &&
+        request.resource.data.keys().hasOnly([
+          'sessionId',
+          'visitorId',
+          'startedAt',
+          'lastActiveAt',
+          'durationSec',
+          'country',
+          'countryCode',
+          'timezone',
+          'device',
+          'referrer',
+          'clicks',
+          'errors',
+          'errorCount'
+        ]) &&
+        request.resource.data.sessionId == sessionId &&
+        isShortString(request.resource.data.visitorId, 80) &&
+        isTimestampNumber(request.resource.data.startedAt) &&
+        isTimestampNumber(request.resource.data.lastActiveAt) &&
+        isNumber(request.resource.data.durationSec) &&
+        request.resource.data.durationSec >= 0 &&
+        request.resource.data.durationSec <= 86400 &&
+        isShortString(request.resource.data.country, 64) &&
+        isShortString(request.resource.data.countryCode, 8) &&
+        isShortString(request.resource.data.timezone, 64) &&
+        isShortString(request.resource.data.device, 20) &&
+        isShortString(request.resource.data.referrer, 80) &&
+        request.resource.data.clicks is map &&
+        request.resource.data.clicks.size() <= 30 &&
+        request.resource.data.errors is list &&
+        request.resource.data.errors.size() <= 10 &&
+        isNumber(request.resource.data.errorCount);
+      allow read, delete: if isTeacher();
+    }
   }
 }

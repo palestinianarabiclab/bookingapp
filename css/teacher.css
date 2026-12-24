@@ -797,3 +797,223 @@
     cursor: not-allowed;
 }
 
+
+
+/* Teacher Visitor Analytics Tab */
+.analytics-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.analytics-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.analytics-controls select {
+    padding: 8px 12px;
+    border: 1px solid var(--line, #cbd5e1);
+    border-radius: 10px;
+    background: #fff;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.analytics-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.analytics-kpi-card {
+    background: #f8fafc;
+    border: 1px solid var(--line, #e2e8f0);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.analytics-kpi-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted, #64748b);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.analytics-kpi-val {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: var(--ink, #0f172a);
+    line-height: 1.2;
+}
+
+.analytics-kpi-val--sm {
+    font-size: 1.15rem;
+}
+
+.analytics-kpi-sub {
+    font-size: 0.78rem;
+    color: var(--muted, #64748b);
+}
+
+.analytics-panels-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.analytics-panel {
+    background: #ffffff;
+    border: 1px solid var(--line, #e2e8f0);
+    border-radius: 14px;
+    padding: 16px;
+}
+
+.analytics-panel--full {
+    margin-top: 14px;
+}
+
+.analytics-panel h5 {
+    margin: 0 0 12px;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--ink, #0f172a);
+}
+
+.analytics-bar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.analytics-bar-row__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 0.86rem;
+    margin-bottom: 4px;
+}
+
+.analytics-bar-row__label {
+    color: var(--ink, #0f172a);
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.analytics-bar-row__value {
+    color: var(--primary-dark, #0f766e);
+    font-size: 0.84rem;
+    white-space: nowrap;
+}
+
+.analytics-bar-row__value small {
+    color: var(--muted, #64748b);
+    font-weight: 500;
+}
+
+.analytics-bar-track {
+    height: 7px;
+    background: #eef2f7;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.analytics-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #0f766e, #14b8a6);
+    border-radius: 999px;
+}
+
+.analytics-healthy-badge {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.analytics-errors-list,
+.analytics-visits-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 340px;
+    overflow-y: auto;
+}
+
+.analytics-error-item {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+}
+
+.analytics-error-item__meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.78rem;
+    color: #991b1b;
+    margin-bottom: 4px;
+}
+
+.analytics-error-item__msg {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.82rem;
+    color: #7f1d1d;
+    word-break: break-word;
+}
+
+.analytics-visit-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    font-size: 0.85rem;
+}
+
+.analytics-visit-row > div:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.analytics-visit-row__stats {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-weight: 600;
+}
+
+.analytics-visit-ok {
+    color: #0f766e;
+    font-size: 0.78rem;
+}
+
+.analytics-visit-err {
+    color: #b91c1c;
+    font-size: 0.78rem;
+}
