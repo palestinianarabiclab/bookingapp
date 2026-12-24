@@ -6470,11 +6470,11 @@ function buildProfileVideoHtml(rawUrl) {
         if (!videoId || !/^\d+$/.test(videoId)) return "";
         embedUrl = `https://player.vimeo.com/video/${encodeURIComponent(videoId)}`;
     } else if (url.match(/\.(mp4|webm|ogg)(\?.*)?$/i)) {
-        return `<video src="${escapeHtml(url)}" style="width:100%;height:100%;border:none;border-radius:var(--radius-md);object-fit:cover;" controls playsinline></video>`;
+        return `<video src="${escapeHtml(url)}" preload="metadata" style="width:100%;height:100%;border:none;border-radius:var(--radius-md);object-fit:cover;" controls playsinline></video>`;
     }
 
     if (!embedUrl) return "";
-    return `<iframe src="${escapeHtml(embedUrl)}" style="width:100%;height:100%;border:none;border-radius:var(--radius-md);" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+    return `<iframe src="${escapeHtml(embedUrl)}" title="Teacher Introduction Video" loading="lazy" style="width:100%;height:100%;border:none;border-radius:var(--radius-md);" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
 }
 
 function normalizeMeetingUrl(value) {
@@ -6542,7 +6542,7 @@ function renderProfileUi() {
         const avatarStr = (p.avatarUrl || "").trim();
         if (avatarStr && (avatarStr.startsWith("http") || avatarStr.startsWith("data:image"))) {
             els.preplyAvatarContainer.innerHTML = `
-                <img src="${escapeHtml(avatarStr)}" alt="Teacher Avatar" class="teacher-avatar-img" style="object-fit:cover; width:100%; height:100%; border-radius:50%;" />
+                <img src="${escapeHtml(avatarStr)}" alt="Teacher Avatar" decoding="async" fetchpriority="high" class="teacher-avatar-img" style="object-fit:cover; width:100%; height:100%; border-radius:50%;" />
                 <span class="online-status-badge" title="Online & Available"></span>
             `;
         }
