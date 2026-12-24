@@ -7743,94 +7743,6 @@ async function repairApprovedPackageCredits(studentId, student = {}) {
     return missingLessons;
 }
 
-async function saveStudentFinanceLegacyUnused(studentId, balance, lessonPrice, accessData = {}) {
-    const userRef = window.db.collection("users").doc(studentId);
-    const accountingRef = window.db.collection("studentAccounting").doc(studentId);
-    const entitlementRef = window.db.collection("studentEntitlements").doc(studentId);
-    const [userSnap, accountingSnap, entitlementSnap] = await Promise.all([userRef.get(), accountingRef.get(), entitlementRef.get()]);
-    const userData = userSnap.exists ? (userSnap.data() || {}) : {};
-    const accountingData = accountingSnap.exists ? (accountingSnap.data() || {}) : userData;
-    const entitlementData = entitlementSnap.exists ? (entitlementSnap.data() || {}) : userData;
-    
-    const oldBalance = Number(accountingData.balance || 0);
-    const newBalance = toMoneyValue(balance);
-    const diff = newBalance - oldBalance;
-    const now = Date.now();
-    const countsAsPayment = accessData.adjustmentType === "payment";
-    
-    const accountingUpdate = {
-        studentUid: studentId,
-        balance: newBalance,
-        customLessonPrice: validPrice(lessonPrice),
-        totalPaid: Number.isFinite(accessData.totalPaid) ? Math.max(0, toMoneyValue(accessData.totalPaid)) : Math.max(0, toMoneyValue(accountingData.totalPaid)),
-        financeUpdatedAt: now,
-    };
-    const publicUpdate = {
-        courseAccess: accessData.courseAccess === true,
-        accessType: accessData.courseAccess ? (accessData.accessType || "lifetime") : "none",
-        accessProduct: accessData.courseAccess ? "palestinian-arabic-starter" : "",
-        paymentStatus: accessData.paymentStatus || "none",
-        paymentNote: (accessData.paymentNote || "").trim().slice(0, 300),
-        courseAccessRequested: accessData.courseAccess ? false : accessData.courseAccessRequested === true,
-        courseAccessUpdatedAt: now,
-        updatedAt: window.firebase.firestore.FieldValue.serverTimestamp(),
-    };
-    const defaultPrice = validPrice(getConfiguredLessonPrice());
-    const snapshot = resolvePriceSnapshot({ defaultPrice, customPrice: lessonPrice, version: `price_${studentId}_${now}`, capturedAt: now });
-    const entitlementUpdate = {
-        studentUid: studentId,
-        lessonCredits: Number.isFinite(accessData.lessonCredits) ? Math.max(0, Math.floor(accessData.lessonCredits)) : Math.max(0, Number(entitlementData.lessonCredits || 0)),
-        reservedLessonCredits: Math.max(0, Number(entitlementData.reservedLessonCredits || 0)),
-        allowOverdraft: accessData.allowOverdraft === true,
-        pricingVersion: snapshot?.version || String(entitlementData.pricingVersion || "legacy-unpriced"),
-        entitlementUpdatedAt: now,
-    };
-
-    if (typeof accessData.reviewRequested !== "undefined") {
-        publicUpdate.reviewRequested = accessData.reviewRequested === true;
-        publicUpdate.reviewRequestedAt = accessData.reviewRequested ? now : null;
-    }
-
-    if (diff !== 0) {
-        const txDesc = diff > 0 
-            ? `📥 Balance Credited: +$${diff.toFixed(2)}${accessData.paymentNote ? ` (${accessData.paymentNote})` : ""}` 
-            : `📤 Balance Adjusted: -$${Math.abs(diff).toFixed(2)}`;
-            
-        const tx = {
-            id: `tx_${now}_${Math.random().toString(36).substr(2, 5)}`,
-            at: now,
-            amount: diff,
-            type: diff > 0 ? "credit" : "charge",
-            description: txDesc,
-            newBalance: newBalance
-        };
-        accountingUpdate.transactions = window.firebase.firestore.FieldValue.arrayUnion(tx);
-    }
-    
-    const teacherRef = window.db.collection("teachers").doc(state.teacherUser.uid);
-    await window.db.runTransaction(async (transaction) => {
-        const teacherSnap = await transaction.get(teacherRef);
-        transaction.set(userRef, publicUpdate, { merge: true });
-        transaction.set(accountingRef, accountingUpdate, { merge: true });
-        transaction.set(entitlementRef, entitlementUpdate, { merge: true });
-        if (snapshot) transaction.set(window.db.collection("pricingSnapshots").doc(snapshot.version), { studentUid: studentId, ...snapshot });
-        if (diff !== 0 && countsAsPayment) {
-            const teacherData = teacherSnap.exists ? (teacherSnap.data() || {}) : {};
-            const currentRevenue = Number.isFinite(Number(teacherData.revenueTotal))
-                ? Number(teacherData.revenueTotal)
-                : 210;
-            transaction.set(teacherRef, {
-                revenueTotal: currentRevenue + diff,
-                revenueUpdatedAt: now,
-            }, { merge: true });
-        }
-    });
-    if (diff !== 0 && countsAsPayment) {
-        state.teacherRevenueTotal = Number(state.teacherRevenueTotal ?? 210) + diff;
-    }
-    updateTeacherOverviewStats();
-}
-
 async function markStudentTrialUsed(studentId) {
     if (!studentId) throw new Error("Choose a student first.");
     await window.db.collection("users").doc(studentId).set({
@@ -7990,97 +7902,6 @@ async function reconcileStudentBalancesInBrowserFallback() {
         if (await consumeBookingTransactionally(doc, now, missingPrice)) chargedCount += 1;
     }
     return { chargedCount, missingPriceCount: missingPrice.size, recoveredInBrowser: true };
-}
-
-async function reconcileStudentBalancesLegacyUnused() {
-    const now = Date.now();
-    const docs = await loadBalanceChargeCandidates(now);
-    let chargedCount = 0;
-    const studentDocs = new Map();
-    const missingPrice = new Set();
-    for (const doc of docs) {
-        const booking = doc.data() || {};
-        const status = String(booking.status || "booked").toLowerCase();
-        if (!booking.studentUid || booking.balanceChargedAt || booking.balanceCharged) continue;
-        const shouldChargeAttended = isConsumptionEligible(booking, now);
-        const canceledAt = Number(booking.canceledAt || 0);
-        const systemConflict = Array.isArray(booking.history) && booking.history.some((item) => item?.action === "calendar-conflict");
-        const lateCanceled = status === "canceled" &&
-            !systemConflict &&
-            String(booking.canceledBy || "student").toLowerCase() === "student" &&
-            canceledAt &&
-            Number(booking.slot || 0) - canceledAt < STUDENT_CHANGE_CUTOFF_MS;
-        if (!shouldChargeAttended && !lateCanceled) continue;
-
-        if (await consumeBookingTransactionally(doc, now, missingPrice)) chargedCount += 1;
-        continue;
-
-        let studentSnap = studentDocs.get(booking.studentUid);
-        if (!studentSnap) {
-            studentSnap = await window.db.collection("users").doc(booking.studentUid).get();
-            studentDocs.set(booking.studentUid, studentSnap);
-        }
-        const student = studentSnap.exists ? (studentSnap.data() || {}) : {};
-        
-        const isFreeTrial = booking.isFreeTrial === true;
-        const lessonPrice = isFreeTrial ? 0 : toMoneyValue(booking.lessonPrice || student.lessonPrice);
-        
-        if (lessonPrice === 0 && !isFreeTrial) {
-            missingPrice.add(booking.studentUid);
-            continue;
-        }
-        
-        const chargeReason = isFreeTrial ? "free-trial" : (lateCanceled ? "late-cancel" : "lesson");
-        const lessonDateStr = new Date(booking.slot).toLocaleDateString("en-US", { weekday: "long", hour: "2-digit", minute: "2-digit" });
-        
-        const txDesc = isFreeTrial
-            ? `🎁 First Free Lesson: ${lessonDateStr}`
-            : (lateCanceled ? `❌ Late cancellation charge: ${lessonDateStr}` : `Lesson deduction: ${lessonDateStr}`);
-            
-        const tx = {
-            id: `tx_${doc.id}_charge`,
-            at: now,
-            amount: -lessonPrice,
-            type: isFreeTrial ? "trial" : (lateCanceled ? "late-cancel" : "charge"),
-            description: txDesc,
-            newBalance: toMoneyValue(student.balance) - lessonPrice
-        };
-
-        const batch = window.db.batch();
-        const remainingLessonCredits = isFreeTrial ? Number(student.lessonCredits || 0) : Math.max(0, Number(student.lessonCredits || 0) - 1);
-        const studentChargeUpdate = {
-            balance: toMoneyValue(student.balance) - lessonPrice,
-            transactions: window.firebase.firestore.FieldValue.arrayUnion(tx),
-            financeUpdatedAt: now,
-            updatedAt: window.firebase.firestore.FieldValue.serverTimestamp(),
-        };
-        if (Object.prototype.hasOwnProperty.call(student, "lessonCredits")) studentChargeUpdate.lessonCredits = remainingLessonCredits;
-        batch.set(window.db.collection("users").doc(booking.studentUid), studentChargeUpdate, { merge: true });
-        batch.set(window.db.collection("bookings").doc(doc.id), {
-            balanceChargedAt: now,
-            chargedAmount: lessonPrice,
-            chargeReason,
-            updatedAt: now,
-            history: window.firebase.firestore.FieldValue.arrayUnion({
-                at: now,
-                action: "balance-charged",
-                by: "teacher",
-                amount: lessonPrice,
-                reason: chargeReason,
-            }),
-        }, { merge: true });
-        await batch.commit();
-        studentDocs.set(booking.studentUid, {
-            exists: true,
-            data: () => ({ 
-                ...student, 
-                balance: toMoneyValue(student.balance) - lessonPrice,
-                transactions: [...(student.transactions || []), tx]
-            }),
-        });
-        chargedCount += 1;
-    }
-    return { chargedCount, missingPriceCount: missingPrice.size };
 }
 
 function updateEmailQuotaUi(result) {
@@ -9641,6 +9462,7 @@ async function handleAuthState(user) {
 
     state.teacherUser = user;
     state.teacherRole = "teacher";
+    ensureTeacherUiInitialized();
     if (upcomingBannerInterval) {
         clearInterval(upcomingBannerInterval);
         upcomingBannerInterval = null;
@@ -9754,13 +9576,20 @@ function buildTeacherScheduleUi() {
     renderTeacherDays();
 }
 
+let teacherUiInitialized = false;
+
+function ensureTeacherUiInitialized() {
+    if (teacherUiInitialized) return;
+    teacherUiInitialized = true;
+    initializeTeacherTimezoneSelectors();
+    buildTeacherScheduleUi();
+}
+
 async function init() {
     cacheDom();
     syncResponsiveWelcomeLayout();
     window.addEventListener("resize", syncResponsiveWelcomeLayout);
     initializeStudentTimezoneSelector();
-    initializeTeacherTimezoneSelectors();
-    buildTeacherScheduleUi();
     renderReviewsUi();
     updateStudentOfferUi();
     loadPublicLessonFeedbackSummary().catch(console.error);
@@ -9785,26 +9614,26 @@ async function init() {
         els.teacherLoginModal?.classList.add("modal--open");
     }
 
-    const cloudProf = await loadCloudProfileSettings(window.db, createInitialProfileSettings());
-    if (cloudProf) {
-        // Automatically migrate to new Palestinian Arabic bio if empty, using old template, or mentioning MSA
-        if (!cloudProf.bioText || 
-            cloudProf.bioText.includes("Modern Standard Arabic (MSA)") || 
-            cloudProf.bioText.includes("Hello and welcome! I am Farouq") ||
-            cloudProf.quoteArabic?.includes("Welcome! I am Farouq")) {
-            const updatedDefault = createInitialProfileSettings();
-            cloudProf = {
-                ...cloudProf,
-                bioText: updatedDefault.bioText,
-                quoteArabic: updatedDefault.quoteArabic,
-                headline: updatedDefault.headline
-            };
-            await saveCloudProfileSettings(window.db, cloudProf).catch(console.error);
+    loadCloudProfileSettings(window.db, createInitialProfileSettings()).then(async (cloudProf) => {
+        if (cloudProf) {
+            if (!cloudProf.bioText || 
+                cloudProf.bioText.includes("Modern Standard Arabic (MSA)") || 
+                cloudProf.bioText.includes("Hello and welcome! I am Farouq") ||
+                cloudProf.quoteArabic?.includes("Welcome! I am Farouq")) {
+                const updatedDefault = createInitialProfileSettings();
+                cloudProf = {
+                    ...cloudProf,
+                    bioText: updatedDefault.bioText,
+                    quoteArabic: updatedDefault.quoteArabic,
+                    headline: updatedDefault.headline
+                };
+                await saveCloudProfileSettings(window.db, cloudProf).catch(console.error);
+            }
+            state.profileSettings = cloudProf;
+            saveLocalProfileSettings("teacher_profile_v1", cloudProf);
+            renderProfileUi();
         }
-        state.profileSettings = cloudProf;
-        saveLocalProfileSettings("teacher_profile_v1", cloudProf);
-        renderProfileUi();
-    }
+    }).catch(console.error);
 
     startPublicProfileListener();
 
