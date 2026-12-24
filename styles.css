@@ -846,8 +846,7 @@ main.site-shell {
 
 .booking-status-item,
 .exception-item,
-.booking-item,
-.student-admin-item {
+.booking-item {
     border: 1px solid rgba(91, 100, 113, 0.16);
     border-radius: 18px;
     padding: 16px;
