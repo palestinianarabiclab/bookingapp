@@ -4344,7 +4344,7 @@ function getSharedModuleContext() {
         confirmStudentCancellation,
         countReservedPaidLessons,
         createCalendarEventForBooking,
-        currentClassroomBooking,
+        getCurrentClassroomBooking: () => currentClassroomBooking,
         els,
         ensureBookingCalendarLoaded,
         escapeHtml,

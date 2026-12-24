@@ -12,7 +12,7 @@ export function createStudentActionsModule(ctx) {
         commitBookingWithBilling,
         confirmStudentCancellation,
         countReservedPaidLessons,
-        currentClassroomBooking,
+        getCurrentClassroomBooking,
         els,
         ensureBookingCalendarLoaded,
         escapeHtml,
@@ -717,24 +717,26 @@ export function createStudentActionsModule(ctx) {
         });
 
         document.getElementById("classroomLaunchNewTabBtn")?.addEventListener("click", () => {
-            const url = getClassroomMeetingUrl(currentClassroomBooking);
+            const activeBooking = getCurrentClassroomBooking();
+            const url = getClassroomMeetingUrl(activeBooking);
             window.open(url, "_blank", "noopener,noreferrer");
         });
 
         document.getElementById("saveClassroomNotesBtn")?.addEventListener("click", async (event) => {
             const notesTextarea = document.getElementById("classroomNotesTextarea");
             const statusMsg = document.getElementById("classroomStatusMsg");
-            if (!currentClassroomBooking || !currentClassroomBooking.id) {
+            const activeBooking = getCurrentClassroomBooking();
+            if (!activeBooking || !activeBooking.id) {
                 if (statusMsg) setStatus(statusMsg, "Notes saved locally for this session.", "success");
                 return;
             }
             const notesValue = (notesTextarea?.value || "").trim();
             await withButtonLoading(event.currentTarget, "Saving...", async () => {
-                await window.db.collection("bookings").doc(currentClassroomBooking.id).set({
+                await window.db.collection("bookings").doc(activeBooking.id).set({
                     classroomNotes: notesValue,
                     updatedAt: Date.now()
                 }, { merge: true });
-                currentClassroomBooking.classroomNotes = notesValue;
+                activeBooking.classroomNotes = notesValue;
                 if (statusMsg) setStatus(statusMsg, "Classroom notes saved to lesson record!", "success");
             }).catch((err) => {
                 if (statusMsg) setStatus(statusMsg, err.message || "Failed to save notes.", "error");
