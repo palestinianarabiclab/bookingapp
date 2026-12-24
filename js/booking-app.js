@@ -2074,7 +2074,9 @@ function renderUpcomingLessonBanner(bookings) {
     updateBannerContent();
     
     // Update every 30 seconds to keep countdown accurate
-    upcomingBannerInterval = setInterval(updateBannerContent, 30000);
+    upcomingBannerInterval = setInterval(() => {
+        if (!document.hidden) updateBannerContent();
+    }, 30000);
 }
 
 async function loadStudentBookings({ includeHistory = false, expandHistory = false } = {}) {
@@ -5695,7 +5697,9 @@ function renderTeacherUpcomingLessonBanner() {
     };
 
     updateBannerContent();
-    teacherUpcomingBannerInterval = setInterval(updateBannerContent, 30000);
+    teacherUpcomingBannerInterval = setInterval(() => {
+        if (!document.hidden) updateBannerContent();
+    }, 30000);
 }
 
 function updateTeacherOverviewStats() {
@@ -5978,6 +5982,7 @@ function startPreplyStatisticsAutoSync() {
     stopPreplyStatisticsAutoSync();
     if (!state.teacherUser || state.teacherRole !== "teacher") return;
     state.preplyStatisticsSyncTimer = window.setInterval(() => {
+        if (document.hidden || !state.teacherUser || state.teacherRole !== "teacher") return;
         syncPreplyStatistics().catch((error) => {
             console.warn("Automatic Preply statistics sync failed.", error);
         });
