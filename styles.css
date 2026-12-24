@@ -4901,3 +4901,137 @@ main.site-shell {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* Unified Toast Notifications & Modal Dialogs (Phase 2 UX Polish) */
+.app-toast-stack {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 10050;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(380px, calc(100vw - 32px));
+    pointer-events: none;
+}
+
+.app-toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 16px;
+    border-radius: 14px;
+    background: #0f172a;
+    color: #f8fafc;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.25);
+    border-left: 4px solid #14b8a6;
+    animation: appToastIn 0.2s ease-out;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.app-toast--success { border-left-color: #10b981; background: #064e3b; }
+.app-toast--warning { border-left-color: #f59e0b; background: #78350f; }
+.app-toast--error { border-left-color: #ef4444; background: #7f1d1d; }
+
+.app-toast.is-leaving {
+    opacity: 0;
+    transform: translateY(-6px);
+}
+
+.app-toast__close {
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0.78;
+    padding: 0 2px;
+}
+
+.app-toast__close:hover { opacity: 1; }
+
+.app-dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10040;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(4px);
+    animation: appToastIn 0.16s ease-out;
+}
+
+.app-dialog-card {
+    width: min(440px, 100%);
+    padding: 24px;
+    border-radius: 18px;
+    background: #ffffff;
+    color: #0f172a;
+    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
+    display: grid;
+    gap: 14px;
+}
+
+.app-dialog-title {
+    margin: 0;
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.app-dialog-message {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.55;
+    color: #475569;
+}
+
+.app-dialog-input {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 0.96rem;
+    color: #0f172a;
+    background: #f8fafc;
+}
+
+.app-dialog-input:focus {
+    outline: none;
+    border-color: #0f766e;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+}
+
+.app-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+@keyframes appToastIn {
+    from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 600px) {
+    .app-toast-stack {
+        top: 12px;
+        right: 12px;
+        left: 12px;
+        width: auto;
+    }
+    .app-dialog-actions {
+        flex-direction: column-reverse;
+    }
+    .app-dialog-actions .btn {
+        width: 100%;
+    }
+}

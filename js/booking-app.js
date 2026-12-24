@@ -1,3 +1,4 @@
+import { showAppToast, showAppConfirm, showAppPrompt } from "./ui-dialogs.js?v=20261224-ux-phase2";
 import {
     createInitialBookingSettings,
     ensureBookingSettingsShape,
@@ -3025,7 +3026,9 @@ function showTeacherBookingDetails(bookingId, booking) {
             return;
         }
         if (event.target.closest("[data-details-action='repeat']")) {
-            const requestedCount = Number(window.prompt("How many additional weekly lessons? Enter 1–12.", "4"));
+            const promptVal = await showAppPrompt("How many additional weekly lessons? Enter 1–12.", "4", { title: "Repeat Weekly Lesson", confirmText: "Create lessons", inputType: "number", min: 1, max: 12 });
+            if (promptVal === null) return;
+            const requestedCount = Number(promptVal);
             if (!Number.isInteger(requestedCount) || requestedCount < 1 || requestedCount > 12) return;
             close();
             try {
@@ -3874,7 +3877,7 @@ async function openClassroomDirectly(booking, reservedTab = null) {
         const message = accessState.reason === "too-early"
             ? `The classroom opens 15 minutes before the lesson. ${getLessonEntryLabel(accessState)}.`
             : "This lesson classroom is no longer available.";
-        window.alert(message);
+        showAppToast(message, "warning");
         return;
     }
     let url = getClassroomMeetingUrl(booking);
@@ -3882,7 +3885,7 @@ async function openClassroomDirectly(booking, reservedTab = null) {
     // then be navigated safely after an async Firestore/Calendar lookup.
     const lessonTab = reservedTab || window.open("about:blank", "_blank");
     if (!lessonTab) {
-        window.alert("Your browser blocked the lesson tab. Allow pop-ups for this site, then click Join Lesson again.");
+        showAppToast("Your browser blocked the lesson tab. Allow pop-ups for this site, then click Join Lesson again.", "warning");
         return;
     }
     lessonTab.opener = null;
@@ -3895,7 +3898,7 @@ async function openClassroomDirectly(booking, reservedTab = null) {
         }
         if (!url) {
             lessonTab.close();
-            window.alert("The Google Meet room could not be prepared. Ask the teacher to sync this booking from the calendar settings.");
+            showAppToast("The Google Meet room could not be prepared. Ask the teacher to sync this booking from the calendar settings.", "error");
             return;
         }
     }
@@ -4166,7 +4169,7 @@ function wireStudentActions() {
         const message = "Hello Farouq! I would like to inquire about booking a free trial lesson.";
         const url = buildWhatsAppUrl(state.contactSettings, message);
         if (!url) {
-            alert("WhatsApp contact is not configured yet.");
+            showAppToast("WhatsApp contact is not configured yet.", "warning");
             return;
         }
         window.open(url, "_blank", "noopener,noreferrer");
@@ -4478,7 +4481,7 @@ function wireStudentActions() {
                 }
                 const lessonTab = window.open("about:blank", "_blank");
                 if (!lessonTab) {
-                    window.alert("Your browser blocked the lesson tab. Allow pop-ups for this site, then click Join Lesson again.");
+                    showAppToast("Your browser blocked the lesson tab. Allow pop-ups for this site, then click Join Lesson again.", "warning");
                     return;
                 }
                 lessonTab.opener = null;
@@ -5061,7 +5064,7 @@ function wireStudentActions() {
         if (!state.selectedPackage || !els.studentPaypalLink?.dataset.paypalBase) return;
         const paymentTab = window.open("about:blank", "_blank");
         if (!paymentTab) {
-            window.alert("Allow pop-ups for this site, then click Open PayPal again.");
+            showAppToast("Allow pop-ups for this site, then click Open PayPal again.", "warning");
             return;
         }
         paymentTab.opener = null;
@@ -6918,7 +6921,7 @@ async function openStudentLessonsModal(student) {
             const button = event.target.closest("[data-refund-consumption]");
             if (!button) return;
             const bookingId = button.dataset.refundConsumption;
-            if (!window.confirm("Refund this exact historical deduction and return its lesson credit?")) return;
+            if (!(await showAppConfirm("Refund this exact historical deduction and return its lesson credit?", { title: "Refund Deduction", confirmText: "Refund" }))) return;
             await withButtonLoading(button, "Refunding...", () => refundBookingConsumption(button.dataset.studentId || student.id, bookingId));
             await refreshTeacherStudents();
             await openStudentLessonsModal(state.studentCache.get(student.id) || student);
@@ -6930,7 +6933,7 @@ function confirmStudentCancellation(booking) {
     const modal = document.getElementById("studentCancelConfirmModal");
     const message = document.getElementById("studentCancelConfirmMessage");
     const charge = document.getElementById("studentCancelConfirmCharge");
-    if (!modal || !message || !charge) return Promise.resolve(window.confirm("Cancel this lesson?"));
+    if (!modal || !message || !charge) return showAppConfirm("Cancel this lesson?", { title: "Cancel Lesson", confirmText: "Cancel Lesson", danger: true });
     const hoursRemaining = (Number(booking?.slot || 0) - Date.now()) / 3600000;
     const lateCharge = booking?.isFreeTrial !== true && hoursRemaining < 12;
     message.textContent = `Lesson scheduled for ${new Date(Number(booking?.slot || 0)).toLocaleString()}.`;
@@ -8178,7 +8181,7 @@ function wireTeacherActions() {
     });
 
     els.rebuildPreplyReviewsBtn?.addEventListener("click", async (event) => {
-        if (!window.confirm("Rebuild all Preply reviews from the source? Website-submitted reviews will be preserved.")) return;
+        if (!(await showAppConfirm("Rebuild all Preply reviews from the source? Website-submitted reviews will be preserved.", { title: "Rebuild Preply Reviews", confirmText: "Rebuild" }))) return;
         try {
             await withButtonLoading(event.currentTarget, "Rebuilding...", async () => {
                 const summary = await syncPreplyReviews(true);
@@ -8203,7 +8206,7 @@ function wireTeacherActions() {
         if (!button) return;
         const reviewId = button.getAttribute("data-id");
         if (!reviewId) return;
-        if (!window.confirm("Are you sure you want to delete this review?")) return;
+        if (!(await showAppConfirm("Are you sure you want to delete this review?", { title: "Delete Review", confirmText: "Delete", danger: true }))) return;
 
         try {
             await withButtonLoading(button, "...", async () => {
@@ -9011,7 +9014,7 @@ function wireTeacherActions() {
             if (!studentId) return;
             const student = state.studentCache.get(studentId) || {};
             const label = student.name || student.email || "this student";
-            if (!window.confirm(`Reset the free trial for ${label}?`)) return;
+            if (!(await showAppConfirm(`Reset the free trial for ${label}?`, { title: "Reset Free Trial", confirmText: "Reset" }))) return;
             withButtonLoading(resetTrialBtn, "Resetting...", async () => {
                 await resetStudentFreeTrial(studentId);
                 await refreshTeacherStudents();
@@ -9028,7 +9031,7 @@ function wireTeacherActions() {
             if (!studentId) return;
             const student = state.studentCache.get(studentId) || {};
             const label = student.name || student.email || "this student";
-            if (!window.confirm(`Mark the free trial as used for ${label}?`)) return;
+            if (!(await showAppConfirm(`Mark the free trial as used for ${label}?`, { title: "Mark Trial as Used", confirmText: "Mark Used" }))) return;
             withButtonLoading(markTrialUsedBtn, "Saving...", async () => {
                 await markStudentTrialUsed(studentId);
                 await refreshTeacherStudents();
@@ -9046,7 +9049,7 @@ function wireTeacherActions() {
         if (!studentId) return;
         const student = state.studentCache.get(studentId) || {};
         const label = student.name || student.email || "this student";
-        const confirmed = window.confirm(`Delete ${label} from Students & Balances? This removes the student profile, but existing bookings stay in the booking history.`);
+        const confirmed = await showAppConfirm(`Delete ${label} from Students & Balances? This removes the student profile, but existing bookings stay in the booking history.`, { title: "Delete Student", confirmText: "Delete Student", danger: true });
         if (!confirmed) return;
         withButtonLoading(deleteButton, "Deleting...", async () => {
             await deleteStudentProfile(studentId);
@@ -9099,7 +9102,7 @@ function wireTeacherActions() {
     });
 
     els.clearBookingsBtn?.addEventListener("click", async () => {
-        const confirmed = window.confirm("Delete all bookings from both private and public collections?");
+        const confirmed = await showAppConfirm("Delete all bookings from both private and public collections?", { title: "Clear All Bookings", confirmText: "Delete All", danger: true });
         if (!confirmed) return;
         try {
             await withButtonLoading(els.clearBookingsBtn, "Clearing...", async () => {
