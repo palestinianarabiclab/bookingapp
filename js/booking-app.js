@@ -815,14 +815,6 @@ function getStudentPhone() {
     return (state.studentProfile?.phone || "").trim();
 }
 
-function getStudentBalance() {
-    return Math.max(0, Number(state.studentEntitlement?.lessonCredits || state.studentProfile?.lessonCredits || 0));
-}
-
-function getStudentLessonPrice() {
-    return validPrice(state.studentProfile?.lessonUnitPrice) || getConfiguredLessonPrice();
-}
-
 function getConfiguredLessonPrice() {
     const rateMatch = String(state.profileSettings?.rateText || "").replace(/,/g, "").match(/\d+(?:\.\d+)?/);
     return validPrice(rateMatch?.[0]) || validPrice(state.defaultLessonPrice) || validPrice(state.bookingSettings?.sitePrice) || 0;
@@ -1096,19 +1088,6 @@ async function requestFullCourseAccess() {
     if (msgEl) {
         setStatus(msgEl, `✅ Notification sent to teacher for ${pkg.label}! Once verified, your account balance will be credited.`, "success");
     }
-}
-
-async function cancelCourseAccessRequest() {
-    if (!isStudentSignedIn()) throw new Error("Sign in first.");
-    await window.db.collection("users").doc(state.currentUser.uid).set({
-        courseAccessRequested: false,
-        paymentStatus: "canceled",
-        paymentNote: "Payment request canceled by student before approval.",
-        courseAccessUpdatedAt: Date.now(),
-        updatedAt: window.firebase.firestore.FieldValue.serverTimestamp(),
-    }, { merge: true });
-    updateCourseAccessRequestUi();
-    setStatus(document.getElementById("courseAccessRequestMsg"), "Payment request canceled. You can choose a different package and notify the teacher again.", "success");
 }
 
 async function sendPasswordResetLink({ emailInput, statusElement, button }) {
@@ -1412,23 +1391,6 @@ async function refreshRuntimeBusyBlocksNow({ force = false, minDays = 0 } = {}) 
         state.busyBlocksFetchedAt = Date.now();
     }
     updateSystemSyncStatusIndicator();
-}
-
-async function refreshGoogleBusyAndCalendar({ silent = true } = {}) {
-    showBookingCalendarLoading("Refreshing available times...");
-    await refreshRuntimeBusyBlocks();
-    await renderBookingCalendar();
-    if (!silent) {
-        setStatus(
-            els.bookingMsg,
-            state.busySyncReady && state.runtimeBusyBlocks.length
-                ? "Calendar availability refreshed."
-                : state.busySyncReady
-                    ? "Calendar availability checked."
-                    : "Calendar sync is unavailable. Please try again in a moment.",
-            state.busySyncReady ? "success" : "error"
-        );
-    }
 }
 
 function startGoogleBusyAutoRefresh() {
@@ -2780,43 +2742,6 @@ async function cancelStudentBooking(bookingId) {
     return { calendarDeletePending };
 }
 
-async function openStudentReschedulePanel(itemEl, bookingId) {
-    const resched = itemEl.querySelector(".booking-item__resched");
-    if (!resched) return;
-    if (resched.classList.contains("is-open")) {
-        resched.classList.remove("is-open");
-        resched.innerHTML = "";
-        return;
-    }
-    const bookingSnap = await window.db.collection("bookings").doc(bookingId).get();
-    const booking = { id: bookingSnap.id, ...(bookingSnap.data() || {}) };
-    if (booking.studentUid !== state.currentUser?.uid) throw new Error("This booking does not belong to your account.");
-    if (Number(booking.slot || 0) - Date.now() < STUDENT_CHANGE_CUTOFF_MS) {
-        throw new Error("You cannot reschedule less than 12 hours before the lesson.");
-    }
-    resched.classList.add("is-open");
-    resched.innerHTML = "<div class=\"small-note\">Loading available times...</div>";
-    await refreshRuntimeBusyBlocks();
-    if (!state.busySyncReady) {
-        resched.innerHTML = "<div class=\"small-note\">Calendar sync is unavailable. Please try again later.</div>";
-        return;
-    }
-    const slots = await getAvailableSlots(30, bookingDeps(), { excludeBookingId: bookingId });
-    const options = slots.slice(0, 80).map((slotDate) => {
-        const ts = slotDate.getTime();
-        return `<option value="${ts}">${escapeHtml(slotDate.toLocaleString())}</option>`;
-    });
-    if (!options.length) {
-        resched.innerHTML = "<div class=\"small-note\">No available times right now.</div>";
-        return;
-    }
-    resched.innerHTML = `
-        <select class="booking-resched-select">${options.join("")}</select>
-        <button class="btn btn--primary btn--small" data-student-action="confirm-reschedule">Confirm</button>
-        <button class="btn btn--ghost btn--small" data-student-action="close-reschedule">Close</button>
-    `;
-}
-
 async function rescheduleStudentBooking(bookingId, newSlot) {
     const snap = await window.db.collection("bookings").doc(bookingId).get();
     const booking = snap.data() || {};
@@ -3777,79 +3702,6 @@ let wbCurrentColor = "#0f172a";
 let wbCurrentTool = "pen"; // "pen", "highlighter", "eraser"
 let wbUnsubscribe = null;
 
-function initWhiteboard() {
-    wbCanvas = document.getElementById("classroomWhiteboard");
-    if (!wbCanvas) return;
-    wbCtx = wbCanvas.getContext("2d");
-
-    // Resize canvas to match display size
-    const rect = wbCanvas.parentElement.getBoundingClientRect();
-    wbCanvas.width = rect.width || 400;
-    wbCanvas.height = rect.height || 300;
-
-    wbCtx.lineCap = "round";
-    wbCtx.lineJoin = "round";
-
-    function getCoords(e) {
-        const r = wbCanvas.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        return {
-            x: clientX - r.left,
-            y: clientY - r.top
-        };
-    }
-
-    function startDraw(e) {
-        wbIsDrawing = true;
-        const coords = getCoords(e);
-        wbCtx.beginPath();
-        wbCtx.moveTo(coords.x, coords.y);
-    }
-
-    function draw(e) {
-        if (!wbIsDrawing) return;
-        e.preventDefault();
-        const coords = getCoords(e);
-
-        if (wbCurrentTool === "eraser") {
-            wbCtx.strokeStyle = "#ffffff";
-            wbCtx.lineWidth = 20;
-        } else if (wbCurrentTool === "highlighter") {
-            wbCtx.strokeStyle = "rgba(254, 240, 138, 0.4)";
-            wbCtx.lineWidth = 18;
-        } else {
-            wbCtx.strokeStyle = wbCurrentColor;
-            wbCtx.lineWidth = 3;
-        }
-
-        wbCtx.lineTo(coords.x, coords.y);
-        wbCtx.stroke();
-    }
-
-    function stopDraw() {
-        if (!wbIsDrawing) return;
-        wbIsDrawing = false;
-        wbCtx.closePath();
-        saveWhiteboardToCloud();
-    }
-
-    wbCanvas.onmousedown = startDraw;
-    wbCanvas.onmousemove = draw;
-    wbCanvas.onmouseup = stopDraw;
-    wbCanvas.onmouseleave = stopDraw;
-
-    wbCanvas.ontouchstart = startDraw;
-    wbCanvas.ontouchmove = draw;
-    wbCanvas.ontouchend = stopDraw;
-}
-
-function clearWhiteboard() {
-    if (!wbCtx || !wbCanvas) return;
-    wbCtx.clearRect(0, 0, wbCanvas.width, wbCanvas.height);
-    saveWhiteboardToCloud();
-}
-
 async function saveWhiteboardToCloud() {
     if (!wbCanvas || !currentClassroomBooking || !currentClassroomBooking.id || !window.db) return;
     try {
@@ -3861,23 +3713,6 @@ async function saveWhiteboardToCloud() {
     } catch (e) {
         console.error("Failed to sync whiteboard:", e);
     }
-}
-
-function listenWhiteboardFromCloud(bookingId) {
-    if (!window.db || !bookingId) return;
-    if (wbUnsubscribe) wbUnsubscribe();
-
-    wbUnsubscribe = window.db.collection("bookings").doc(bookingId).onSnapshot((doc) => {
-        const data = doc.data();
-        if (data && data.boardDataUrl && wbCtx && wbCanvas) {
-            const img = new Image();
-            img.onload = () => {
-                wbCtx.clearRect(0, 0, wbCanvas.width, wbCanvas.height);
-                wbCtx.drawImage(img, 0, 0, wbCanvas.width, wbCanvas.height);
-            };
-            img.src = data.boardDataUrl;
-        }
-    });
 }
 
 async function recoverClassroomMeetingUrl(booking) {
@@ -3944,44 +3779,6 @@ async function openClassroomDirectly(booking, reservedTab = null) {
         }
     }
     lessonTab.location.replace(url);
-}
-
-function openClassroomModal(booking) {
-    currentClassroomBooking = booking;
-    const modal = document.getElementById("classroomModal");
-    const container = document.getElementById("classroomVideoContainer");
-    const subHeader = document.getElementById("classroomSubHeader");
-    const notesTextarea = document.getElementById("classroomNotesTextarea");
-    const statusMsg = document.getElementById("classroomStatusMsg");
-
-    if (!modal) return;
-
-    if (subHeader) {
-        const studentName = booking.name || "Student";
-        const timeLabel = booking.slot ? formatSlotTime(booking.slot) : "Active Lesson";
-        subHeader.textContent = `${studentName} — ${timeLabel}`;
-    }
-
-    if (container) {
-        const meetingUrl = getClassroomMeetingUrl(booking);
-        container.innerHTML = `
-            <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:32px; text-align:center; width:100%; min-height:420px;">
-                <strong style="font-size:1.2rem;">Open the video lesson in a new tab</strong>
-                <p class="small-note" style="max-width:520px;">Google Meet opens securely in its own page.</p>
-                <a class="btn btn--primary" href="${escapeHtml(meetingUrl)}" target="_blank" rel="noopener noreferrer">Open Meeting Room</a>
-            </div>
-        `;
-    }
-
-    if (notesTextarea) {
-        notesTextarea.value = booking.classroomNotes || booking.notes || "";
-    }
-    if (statusMsg) setStatus(statusMsg, "");
-
-    modal.classList.add("modal--open");
-
-    // Auto-start 50-minute lesson timer countdown
-    autoStartClassroomTimer();
 }
 
 function closeClassroomModal() {
@@ -5416,16 +5213,6 @@ function renderTeacherPackagesUi() {
     });
 }
 
-function getRecommendedPackagesForPrice(price = 10) {
-    const lessonPrice = Math.max(1, toMoneyValue(price) || 10);
-    return [
-        { id: "pkg-1", lessons: 1, price: lessonPrice, badge: "Single Lesson", popular: false },
-        { id: "pkg-5", lessons: 5, price: Math.round(lessonPrice * 5 * 0.96), badge: "Starter Pack", popular: false },
-        { id: "pkg-10", lessons: 10, price: Math.round(lessonPrice * 10 * 0.9), badge: "POPULAR", popular: true },
-        { id: "pkg-20", lessons: 20, price: Math.round(lessonPrice * 20 * 0.85), badge: "Best Value", popular: false },
-    ];
-}
-
 function gatherPackagesFromUi() {
     if (!els.teacherPackagesContainer) return [];
     const rows = els.teacherPackagesContainer.querySelectorAll(".package-row");
@@ -5478,37 +5265,6 @@ async function saveTeacherContactSettings() {
 }
 
 let publicBookingPrivacyMigrationDone = false;
-
-async function removePrivateFieldsFromPublicBookings() {
-    if (publicBookingPrivacyMigrationDone || !state.teacherUser || state.teacherRole !== "teacher") return;
-    const documentId = window.firebase.firestore.FieldPath.documentId();
-    const deleteField = window.firebase.firestore.FieldValue.delete();
-    let lastDoc = null;
-    do {
-        let query = window.db.collection("publicBookings").orderBy(documentId).limit(300);
-        if (lastDoc) query = query.startAfter(lastDoc);
-        const snapshot = await query.get();
-        if (snapshot.empty) break;
-        const batch = window.db.batch();
-        let changedCount = 0;
-        snapshot.docs.forEach((doc) => {
-            const data = doc.data() || {};
-            if (!Object.prototype.hasOwnProperty.call(data, "emailHash") &&
-                !Object.prototype.hasOwnProperty.call(data, "studentUid")) {
-                return;
-            }
-            batch.update(doc.ref, {
-                emailHash: deleteField,
-                studentUid: deleteField,
-            });
-            changedCount += 1;
-        });
-        if (changedCount) await batch.commit();
-        lastDoc = snapshot.docs[snapshot.docs.length - 1];
-        if (snapshot.size < 300) break;
-    } while (lastDoc);
-    publicBookingPrivacyMigrationDone = true;
-}
 
 async function refreshTeacherDashboard() {
     if (!state.teacherUser || state.teacherRole !== "teacher") return;
@@ -9303,43 +9059,6 @@ async function handleAuthState(user) {
     startBalanceReconcileAutoRefresh();
     refreshAppsScriptEmailQuota().catch(console.error);
     showScreen("teacher-screen");
-}
-
-async function syncReviewsToCloud() {
-    if (!window.db) return;
-    try {
-        const cloudRevs = await loadCloudReviews(window.db);
-        const initialRevs = createInitialReviews();
-        
-        const cleanedInitialRevs = initialRevs.map(r => {
-            return {
-                id: r.id,
-                name: (r.name || "Student").trim(),
-                country: (r.country || "🌐 Student").trim(),
-                date: (r.date || "Recent").trim(),
-                rating: Number(r.rating || 5),
-                text: (r.text || "").trim(),
-                tag: (r.tag || "Arabic Lesson").trim(),
-                avatar: (r.avatar || (r.name ? r.name.substring(0, 2).toUpperCase() : "ST")).trim(),
-                source: r.source || "",
-                createdAt: r.createdAt || Date.parse(r.date || "") || 0
-            };
-        });
-
-        const cloudIds = new Set((cloudRevs || []).map(r => r.id));
-        for (const r of cleanedInitialRevs) {
-            if (!cloudIds.has(r.id)) {
-                try {
-                    await addReviewToCloud(window.db, r);
-                    console.log(`[Sync] Successfully synced review ${r.id} to cloud.`);
-                } catch (err) {
-                    console.warn(`[Sync] Could not sync review ${r.id} to cloud:`, err);
-                }
-            }
-        }
-    } catch (e) {
-        console.error("[Sync] Error in automated reviews sync:", e);
-    }
 }
 
 function buildTeacherScheduleUi() {
