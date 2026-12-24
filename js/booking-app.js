@@ -769,10 +769,8 @@ function stopStudentProfileListener() {
     state.studentEntitlementUnsubscribe = null;
 }
 
-let signupNotificationAttemptedUid = "";
-
 function maybeNotifyPendingStudentSignup(uid, userData = {}) {
-    if (!uid || signupNotificationAttemptedUid === uid) return;
+    if (!uid || state.signupNotificationAttemptedUid === uid) return;
     if ((userData.role || "student") !== "student") return;
     if (Number(userData.teacherSignupNotificationSentAt || 0) > 0) return;
     const rawCreatedAt = userData.createdAt;
@@ -780,7 +778,7 @@ function maybeNotifyPendingStudentSignup(uid, userData = {}) {
         ? rawCreatedAt.toMillis()
         : Number(rawCreatedAt || 0);
     if (!createdAtMs || (Date.now() - createdAtMs) > 24 * 60 * 60 * 1000) return;
-    signupNotificationAttemptedUid = uid;
+    state.signupNotificationAttemptedUid = uid;
     window.notifyNewStudentSignupViaAppsScript?.({
         studentId: uid,
         name: String(userData.name || "").trim(),
@@ -4427,7 +4425,6 @@ function getSharedModuleContext() {
         showBookingCalendarLoading,
         showScreen,
         showTeacherCalendarSelectionPreview,
-        signupNotificationAttemptedUid,
         startStudentProfileListener,
         state,
         stopStudentProfileListener,

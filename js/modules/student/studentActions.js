@@ -58,7 +58,6 @@ export function createStudentActionsModule(ctx) {
         showAppToast,
         showBookingCalendarLoading,
         showScreen,
-        signupNotificationAttemptedUid,
         startStudentProfileListener,
         state,
         stopStudentProfileListener,
@@ -290,7 +289,9 @@ export function createStudentActionsModule(ctx) {
                         allowOverdraft: false, pricingVersion: "unconfigured", entitlementUpdatedAt: Date.now(),
                     });
                     await signupBatch.commit();
-                    signupNotificationAttemptedUid = cred.user.uid;
+                    // Account & profile are now safely committed; do not delete the Auth user if email notification fails.
+                    newlyCreatedUser = null;
+                    state.signupNotificationAttemptedUid = cred.user.uid;
                     const signupNotifyPromise = window.notifyNewStudentSignupViaAppsScript?.({
                         studentId: cred.user.uid,
                         name,
