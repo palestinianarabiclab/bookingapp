@@ -5,6 +5,7 @@ import { applyFinanceDelta, deterministicConsumptionOperationId, packageCreditVa
 
 const app = fs.readFileSync(new URL("../js/booking-app.js", import.meta.url), "utf8");
 const studentCardRenderer = fs.readFileSync(new URL("../js/modules/studentCardRenderer.js", import.meta.url), "utf8");
+const teacherDashboardActions = fs.readFileSync(new URL("../js/modules/teacher/teacherDashboardActions.js", import.meta.url), "utf8");
 
 test("discounted package credits full lesson value while preserving paid amount separately", () => {
     assert.equal(packageCreditValue({ lessons: 10, effectivePrice: 10 }), 100);
@@ -25,8 +26,8 @@ test("finance deltas apply to the latest transactional value", () => {
 });
 
 test("manual payments add whole lesson credits using the effective lesson price", () => {
-    assert.match(app, /const paymentLessons = isPayment && effectivePrice > 0/);
-    assert.match(app, /lessonDelta:\s*isPayment \? paymentLessons : restoredLessons/);
+    assert.match(teacherDashboardActions, /const paymentLessons = isPayment && effectivePrice > 0/);
+    assert.match(teacherDashboardActions, /lessonDelta:\s*isPayment \? paymentLessons : restoredLessons/);
 });
 
 test("approved package credit repair adds missing lessons without adding another payment", () => {

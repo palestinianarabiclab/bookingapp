@@ -77,6 +77,21 @@ if (existsSync(cssSource)) {
     writeMinifiedFile(cssSource, join(outputDir, "styles.css"), "css");
 }
 
+const cssSourceDir = join(rootDir, "css");
+if (existsSync(cssSourceDir)) {
+    mkdirSync(join(outputDir, "css"), { recursive: true });
+    for (const entry of readdirSync(cssSourceDir, { withFileTypes: true })) {
+        if (!entry.isFile()) continue;
+        const srcPath = join(cssSourceDir, entry.name);
+        const dstPath = join(outputDir, "css", entry.name);
+        if (extname(entry.name).toLowerCase() === ".css") {
+            writeMinifiedFile(srcPath, dstPath, "css");
+        } else {
+            copyFileSync(srcPath, dstPath);
+        }
+    }
+}
+
 const jsSourceDir = join(rootDir, "js");
 if (existsSync(jsSourceDir)) {
     processJsDirectory(jsSourceDir, join(outputDir, "js"));

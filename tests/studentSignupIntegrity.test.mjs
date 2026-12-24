@@ -4,6 +4,7 @@ import fs from "node:fs";
 
 const rules = fs.readFileSync(new URL("../firestore.rules", import.meta.url), "utf8");
 const app = fs.readFileSync(new URL("../js/booking-app.js", import.meta.url), "utf8");
+const studentActions = fs.readFileSync(new URL("../js/modules/student/studentActions.js", import.meta.url), "utf8");
 
 test("student profile and entitlement can be created atomically", () => {
     const entitlementRules = rules.slice(rules.indexOf("match /studentEntitlements/{uid}"), rules.indexOf("match /studentAccounting/{uid}"));
@@ -12,15 +13,15 @@ test("student profile and entitlement can be created atomically", () => {
 });
 
 test("failed sign-up cleans up an orphaned Firebase Auth account", () => {
-    assert.match(app, /let newlyCreatedUser = null/);
-    assert.match(app, /await newlyCreatedUser\.delete\(\)\.catch/);
+    assert.match(studentActions, /let newlyCreatedUser = null/);
+    assert.match(studentActions, /await newlyCreatedUser\.delete\(\)\.catch/);
 });
 
 test("an orphaned Auth account can complete its missing student documents", () => {
-    assert.match(app, /auth\/email-already-in-use/);
-    assert.match(app, /signInWithEmailAndPassword\(email, password\)/);
-    assert.match(app, /if \(existingProfile\.exists\)/);
-    assert.match(app, /Recover an Auth account left behind/);
+    assert.match(studentActions, /auth\/email-already-in-use/);
+    assert.match(studentActions, /signInWithEmailAndPassword\(email, password\)/);
+    assert.match(studentActions, /if \(existingProfile\.exists\)/);
+    assert.match(studentActions, /Recover an Auth account left behind/);
 });
 
 test("legacy failed consumption is re-queued without changing balances directly", () => {
