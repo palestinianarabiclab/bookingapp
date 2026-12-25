@@ -39,7 +39,7 @@
           "name": "Farouq Murtaja | Palestinian Arabic Teacher Online",
           "isPartOf": { "@id": "https://bookingapp-tawny.vercel.app/#website" },
           "mainEntity": { "@id": "https://bookingapp-tawny.vercel.app/#teacher" },
-          "dateModified": "2026-11-24"
+          "dateModified": "2026-12-25"
         },
         {
           "@type": "Person",
@@ -65,6 +65,44 @@
             "courseMode": "online",
             "instructor": { "@id": "https://bookingapp-tawny.vercel.app/#teacher" }
           }
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://bookingapp-tawny.vercel.app/#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "How does the first free trial lesson work?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Every new student can book one free 1-on-1 trial lesson on Google Meet. We discuss your goals and level, practice real Palestinian Arabic phrases right away, and build a clear personal learning plan."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Do I need to know how to read or speak Arabic before starting?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Not at all. Complete beginners are welcome. Lessons focus first on spoken Palestinian and Levantine Arabic using clear transliteration and audio-friendly practice, and you can also learn the Arabic script at your own pace."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How do lesson times and timezones work?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "All available slots automatically convert to your local timezone. After booking, you receive an instant email confirmation with your exact local time and your Google Meet classroom link."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What is the cancellation or rescheduling policy?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "You can reschedule or cancel any lesson for free up to 12 hours before the start time directly from your student account, and your lesson credit is returned automatically."
+              }
+            }
+          ]
         }
       ]
     }
@@ -135,7 +173,7 @@
                                     <h1 class="teacher-name"><span id="preplyTeacherName" itemprop="name">Farouq Murtaja</span></h1>
                                     <span class="super-tutor-tag">⭐ Super Tutor</span>
                                 </div>
-                                <p class="teacher-headline" id="preplyTeacherHeadline" itemprop="description">Professional Palestinian Arabic & Levantine Dialect Specialist</p>
+                                <p class="teacher-headline" id="preplyTeacherHeadline" itemprop="description">Speak Real Palestinian Arabic from Lesson 1 — Private 1-on-1 Lessons for Beginners &amp; English Speakers</p>
                                 
                                 <div class="teacher-badges-row">
                                     <span class="preply-badge"><span class="badge-icon">⭐</span> <strong id="preplyAverageRatingLabel">5.0</strong> (<span id="preplyReviewCountBadge">48</span> reviews)</span>
@@ -174,7 +212,7 @@
                         <h2 class="card-title">About Me & Teaching Approach</h2>
                         <div class="bio-content">
                             <p class="bio-paragraph highlight-quote" id="preplyQuoteArabic">
-                                "Specializing in teaching Palestinian dialect to complete beginners. I guide you step by step with patience and clarity until you feel confident using Arabic in real life."
+                                "Start from zero and speak your first real Palestinian sentences in lesson one — clear English explanations, practical daily dialogues, and your own pace."
                             </p>
                             <div class="bio-collapsible-wrapper" style="position: relative;">
                                 <p class="bio-paragraph" id="preplyBioText" style="max-height: 180px; overflow: hidden; transition: max-height 0.4s ease; position: relative;">
@@ -303,6 +341,14 @@
                                 <p>You can reschedule or cancel any lesson for free up to 12 hours before the start time directly from your student account, and your lesson credit is returned automatically.</p>
                             </details>
                         </div>
+                        <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line, #e2e8f0);">
+                            <p class="small-note" style="font-weight: 700; margin-bottom: 10px;">📖 Free Palestinian Arabic Learning Guides:</p>
+                            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                                <a class="btn btn--outline btn--small" href="palestinian-arabic-phrases.html">20 Essential Palestinian Phrases</a>
+                                <a class="btn btn--outline btn--small" href="palestinian-vs-levantine-arabic.html">Palestinian vs. Levantine &amp; MSA</a>
+                                <a class="btn btn--outline btn--small" href="learn-palestinian-arabic-beginners.html">Complete Beginner Roadmap</a>
+                            </div>
+                        </div>
                     </article>
                 </div>
 
@@ -332,8 +378,8 @@
                         <div class="booking-box-actions">
                             <button class="btn btn--hero-trial" id="bookFreeTrialBtn" type="button">
                                 <span class="btn-icon">🎁</span>
-                                <span>Book a Free Trial Lesson</span>
-                                <span class="btn-subtext">First lesson is free</span>
+                                <span>Book Your Free 1-on-1 Trial</span>
+                                <span class="btn-subtext">No credit card · Pick your local time in 60s</span>
                             </button>
 
                             <button class="btn btn--outline btn--full" id="openStudentGateBtn" type="button">
@@ -348,15 +394,15 @@
                         <div class="booking-guarantees">
                             <div class="guarantee-item">
                                 <span class="guarantee-icon">⚡</span>
-                                <span>Instant schedule confirmation in your local timezone</span>
+                                <span>Slots in your local timezone + instant Google Meet link</span>
                             </div>
                             <div class="guarantee-item">
-                                <span class="guarantee-icon">🔒</span>
-                                <span>100% Satisfaction & flexible rescheduling</span>
+                                <span class="guarantee-icon">🔄</span>
+                                <span>Free reschedule or cancel up to 12 hours before class</span>
                             </div>
                             <div class="guarantee-item">
-                                <span class="guarantee-icon">📖</span>
-                                <span>Free access to course materials & notes</span>
+                                <span class="guarantee-icon">📚</span>
+                                <span>Includes Palestinian Arabic Lab sheets &amp; audio notes</span>
                             </div>
                         </div>
 

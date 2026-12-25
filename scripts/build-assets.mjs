@@ -16,6 +16,9 @@ const rootDir = process.cwd();
 const outputDir = join(rootDir, "public");
 const publicFiles = [
     "index.html",
+    "palestinian-arabic-phrases.html",
+    "palestinian-vs-levantine-arabic.html",
+    "learn-palestinian-arabic-beginners.html",
     "robots.txt",
     "sitemap.xml",
     "llms.txt",

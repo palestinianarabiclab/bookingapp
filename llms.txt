@@ -16,3 +16,8 @@ Farouq Murtaja is a certified native Palestinian Arabic and Levantine dialect tu
 - Private 1-on-1 online lessons (Google Meet)
 - Flexible scheduling with automatic timezone conversion
 - Verified student reviews submitted by registered students
+
+## Free Palestinian Arabic Guides
+- 20 Essential Palestinian Arabic Phrases: https://bookingapp-tawny.vercel.app/palestinian-arabic-phrases.html
+- Palestinian Arabic vs. Levantine Arabic & MSA: https://bookingapp-tawny.vercel.app/palestinian-vs-levantine-arabic.html
+- Complete Beginner Roadmap: https://bookingapp-tawny.vercel.app/learn-palestinian-arabic-beginners.html
