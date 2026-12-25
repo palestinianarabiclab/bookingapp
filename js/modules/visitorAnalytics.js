@@ -55,13 +55,31 @@ function detectDeviceType() {
     return "Desktop";
 }
 
+const LANDING_PAGE_LABELS = {
+    "palestinian-arabic-phrases": "Landing: 20 Phrases",
+    "palestinian-vs-levantine-arabic": "Landing: Dialect Guide",
+    "learn-palestinian-arabic-beginners": "Landing: Beginner Roadmap",
+};
+
 function detectReferrerLabel() {
     try {
+        const params = new URLSearchParams(window.location.search);
+        const campaign = (params.get("utm_campaign") || params.get("from") || "").trim().toLowerCase();
+        if (campaign && LANDING_PAGE_LABELS[campaign]) return LANDING_PAGE_LABELS[campaign];
+        const utmSource = (params.get("utm_source") || "").trim();
+        if (utmSource) return `Campaign: ${utmSource}`.slice(0, 60);
+
         const ref = document.referrer || "";
         if (!ref) return "Direct";
-        const host = new URL(ref).hostname.replace(/^www\./i, "");
-        if (!host || host === window.location.hostname.replace(/^www\./i, "")) return "Direct";
-        return host.slice(0, 60);
+        const refUrl = new URL(ref);
+        const refHost = refUrl.hostname.replace(/^www\./i, "");
+        const currentHost = window.location.hostname.replace(/^www\./i, "");
+        if (!refHost || refHost === currentHost) {
+            const slug = refUrl.pathname.replace(/^\/+|\.html$/gi, "").toLowerCase();
+            if (slug && LANDING_PAGE_LABELS[slug]) return LANDING_PAGE_LABELS[slug];
+            return "Direct";
+        }
+        return refHost.slice(0, 60);
     } catch {
         return "Direct";
     }

@@ -16,6 +16,9 @@
   <meta name="twitter:title" content="Learn Spoken Palestinian Arabic Online for Beginners | Farouq Murtaja" />
   <meta name="twitter:description" content="Start speaking Palestinian Arabic online from zero — no Arabic alphabet required on day one. Follow this practical 4-week beginner roadmap with Farouq Murtaja." />
   <meta name="twitter:image" content="https://bookingapp-tawny.vercel.app/assets/og-preview.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
   <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@graph": [
@@ -25,20 +28,20 @@
         {
           "@type": "ListItem",
           "position": 1,
-          "name": "Farouq Murtaja — Palestinian Arabic",
+          "name": "Farouq Murtaja",
           "item": "https://bookingapp-tawny.vercel.app/"
         },
         {
           "@type": "ListItem",
           "position": 2,
-          "name": "How to Learn Spoken Palestinian Arabic Online as a Complete Beginner",
+          "name": "How to Learn Spoken Palestinian Arabic Online from Zero",
           "item": "https://bookingapp-tawny.vercel.app/learn-palestinian-arabic-beginners.html"
         }
       ]
     },
     {
       "@type": "Article",
-      "headline": "How to Learn Spoken Palestinian Arabic Online as a Complete Beginner",
+      "headline": "How to Learn Spoken Palestinian Arabic Online from Zero",
       "description": "Start speaking Palestinian Arabic online from zero — no Arabic alphabet required on day one. Follow this practical 4-week beginner roadmap with Farouq Murtaja.",
       "datePublished": "2026-12-25",
       "dateModified": "2026-12-25",
@@ -59,31 +62,35 @@
 }</script>
   <style>
 :root {
-  --bg: #f8faf9;
-  --surface: #ffffff;
-  --ink: #0f172a;
-  --muted: #475569;
-  --line: #e2e8f0;
-  --primary: #0f766e;
-  --primary-dark: #115e59;
-  --accent: #c2410c;
-  --soft: #f0fdfa;
+  --stone: #FBF9F5;
+  --surface: #FFFFFF;
+  --olive: #1E4D3B;
+  --olive-deep: #15382B;
+  --olive-soft: #EEF6F2;
+  --clay: #B45309;
+  --ink: #18201D;
+  --muted: #51605A;
+  --line: #E3E8E5;
 }
-* { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-  background: var(--bg);
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--stone);
   color: var(--ink);
-  line-height: 1.68;
+  line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
 }
+a { color: var(--olive); }
 .topbar {
-  background: var(--surface);
+  background: rgba(251, 249, 245, 0.88);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
   padding: 14px 20px;
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: 30;
 }
 .topbar__inner {
   max-width: 960px;
@@ -91,218 +98,326 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
   flex-wrap: wrap;
 }
 .brand {
-  font-weight: 800;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 700;
   color: var(--ink);
   text-decoration: none;
-  font-size: 1rem;
+  font-size: 1.08rem;
+  letter-spacing: -0.01em;
 }
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 11px 20px;
-  border-radius: 12px;
+  padding: 11px 22px;
+  border-radius: 999px;
   font-weight: 700;
   text-decoration: none;
-  font-size: 0.94rem;
-  transition: transform 0.15s ease, background 0.15s ease;
+  font-size: 0.92rem;
+  border: 1.5px solid transparent;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, box-shadow 0.18s ease;
 }
+.btn:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
 .btn--primary {
-  background: var(--primary);
-  color: #ffffff;
+  background: var(--olive);
+  color: #FFFFFF;
+  box-shadow: 0 6px 18px rgba(30, 77, 59, 0.18);
 }
 .btn--primary:hover {
-  background: var(--primary-dark);
+  background: var(--olive-deep);
   transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(30, 77, 59, 0.24);
 }
 .btn--outline {
-  border: 1.5px solid var(--line);
+  border-color: var(--line);
   color: var(--ink);
   background: var(--surface);
 }
-.btn--outline:hover { border-color: var(--primary); color: var(--primary); }
+.btn--outline:hover { border-color: var(--olive); color: var(--olive); background: var(--olive-soft); }
 .wrap {
-  max-width: 860px;
+  max-width: 820px;
   margin: 0 auto;
-  padding: 36px 20px 72px;
+  padding: 40px 20px 96px;
 }
 .breadcrumb {
-  font-size: 0.85rem;
+  font-size: 0.86rem;
   color: var(--muted);
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
-.breadcrumb a { color: var(--primary); text-decoration: none; font-weight: 600; }
+.breadcrumb a { color: var(--olive); text-decoration: none; font-weight: 600; }
 .hero {
-  background: linear-gradient(135deg, #ffffff 0%, var(--soft) 100%);
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  padding: 32px 28px;
-  margin-bottom: 28px;
-}
-.eyebrow {
-  display: inline-block;
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--primary);
-  background: rgba(15, 118, 110, 0.1);
-  padding: 5px 11px;
-  border-radius: 999px;
-  margin-bottom: 12px;
-}
-h1 {
-  margin: 0 0 12px;
-  font-size: clamp(1.7rem, 3.6vw, 2.35rem);
-  line-height: 1.22;
-}
-.lead {
-  margin: 0 0 20px;
-  font-size: 1.05rem;
-  color: var(--muted);
-}
-.card {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 24px;
-  margin-bottom: 22px;
+  border-top: 4px solid var(--olive);
+  border-radius: 20px;
+  padding: 40px 36px;
+  margin-bottom: 34px;
+  box-shadow: 0 14px 36px rgba(24, 32, 29, 0.05);
+  animation: heroReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-h2 {
-  margin: 0 0 12px;
-  font-size: 1.32rem;
+@keyframes heroReveal {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero { animation: none; }
+}
+.topic-tag {
+  display: inline-block;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--clay);
+  margin-bottom: 10px;
+}
+h1 {
+  font-family: "Fraunces", Georgia, serif;
+  margin: 0 0 14px;
+  font-size: clamp(1.85rem, 4vw, 2.55rem);
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  max-width: 24ch;
+}
+.lead {
+  margin: 0 0 24px;
+  font-size: 1.06rem;
+  color: var(--muted);
+  max-width: 62ch;
+}
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.hero-note {
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+.section {
+  margin-bottom: 36px;
+}
+.section h2 {
+  font-family: "Fraunces", Georgia, serif;
+  margin: 0 0 10px;
+  font-size: 1.48rem;
+  letter-spacing: -0.015em;
   color: var(--ink);
 }
-h3 { margin: 16px 0 8px; font-size: 1.06rem; }
-table {
+.section p {
+  max-width: 65ch;
+  color: var(--muted);
+  margin: 0 0 16px;
+}
+.notebook-table {
   width: 100%;
   border-collapse: collapse;
-  margin: 12px 0;
-  font-size: 0.94rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  font-size: 0.95rem;
 }
-th, td {
+.notebook-table th, .notebook-table td {
   text-align: left;
-  padding: 11px 12px;
+  padding: 13px 16px;
   border-bottom: 1px solid var(--line);
-  vertical-align: top;
+  vertical-align: middle;
 }
-th {
-  background: #f8fafc;
+.notebook-table tr:last-child td { border-bottom: 0; }
+.notebook-table th {
+  background: #F4F7F5;
   font-weight: 700;
-  color: var(--ink);
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+.notebook-table tbody tr[data-copy] {
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+.notebook-table tbody tr[data-copy]:hover {
+  background: var(--olive-soft);
 }
 .ar {
-  font-size: 1.12rem;
+  font-family: "Cairo", "Segoe UI", sans-serif;
+  font-size: 1.24rem;
   font-weight: 700;
   direction: rtl;
-  color: var(--primary-dark);
+  color: var(--olive);
+  white-space: nowrap;
 }
-.cta-box {
-  background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
-  color: #ffffff;
-  border-radius: 20px;
-  padding: 28px 26px;
-  margin: 28px 0;
+.copy-hint {
+  display: inline-block;
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-bottom: 10px;
 }
-.cta-box h2, .cta-box p { color: #ffffff; margin-top: 0; }
-.cta-box p { opacity: 0.92; margin-bottom: 18px; }
-.cta-box .btn--white {
-  background: #ffffff;
-  color: #0f766e;
+.copy-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--olive);
+  color: #FFFFFF;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  box-shadow: 0 12px 28px rgba(21, 56, 43, 0.25);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 60;
 }
-.cta-box .btn--white:hover { background: #f0fdfa; transform: translateY(-1px); }
-.roadmap-grid {
+.copy-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.roadmap {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 14px;
-  margin-top: 14px;
+  gap: 16px;
+  margin-top: 16px;
 }
 .roadmap-step {
-  background: #f8fafc;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px;
+}
+.roadmap-step strong {
+  font-family: "Fraunces", Georgia, serif;
+  display: block;
+  font-size: 1.05rem;
+  color: var(--olive);
+  margin-bottom: 6px;
+}
+.roadmap-step p { margin: 0; font-size: 0.93rem; }
+.benefit-list {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0 0;
+  display: grid;
+  gap: 12px;
+}
+.benefit-list li {
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 14px;
-  padding: 16px;
+  padding: 15px 18px;
+  color: var(--muted);
 }
-.roadmap-step strong { display: block; color: var(--primary-dark); margin-bottom: 6px; }
-.related {
+.benefit-list strong { color: var(--ink); }
+.cta-band {
+  background: var(--olive);
+  color: #FFFFFF;
+  border-radius: 22px;
+  padding: 34px 32px;
+  margin: 40px 0 32px;
+}
+.cta-band h2 {
+  font-family: "Fraunces", Georgia, serif;
+  color: #FFFFFF;
+  margin: 0 0 10px;
+  font-size: 1.6rem;
+}
+.cta-band p { color: rgba(255, 255, 255, 0.9); margin: 0 0 22px; max-width: 58ch; }
+.btn--light {
+  background: #FFFFFF;
+  color: var(--olive-deep);
+}
+.btn--light:hover { background: var(--olive-soft); transform: translateY(-1px); }
+.related-box {
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+}
+.related-box h2 {
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 1.18rem;
+  margin: 0 0 14px;
+}
+.related-links {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 14px;
 }
 @media (max-width: 640px) {
-  .hero, .card, .cta-box { padding: 20px 18px; }
-  table, thead, tbody, th, td, tr { font-size: 0.88rem; }
-  th, td { padding: 9px 8px; }
+  .hero { padding: 26px 20px; }
+  .cta-band { padding: 26px 20px; }
+  .notebook-table th, .notebook-table td { padding: 10px 10px; font-size: 0.88rem; }
+  .ar { font-size: 1.08rem; }
 }
 </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar__inner">
-      <a class="brand" href="./">Farouq Murtaja — Palestinian Arabic</a>
-      <a class="btn btn--primary" href="./?utm_source=seo&utm_medium=guide&utm_campaign=learn-palestinian-arabic-beginners">🎁 Book Free 1-on-1 Trial</a>
+      <a class="brand" href="./?utm_source=seo&utm_medium=guide&utm_campaign=learn-palestinian-arabic-beginners">Farouq Murtaja</a>
+      <a class="btn btn--primary" href="./?utm_source=seo&utm_medium=guide&utm_campaign=learn-palestinian-arabic-beginners">Book Free 1-on-1 Trial</a>
     </div>
   </header>
   <main class="wrap">
     <nav class="breadcrumb" aria-label="Breadcrumb">
-      <a href="./">Farouq Murtaja</a> / <span>Complete Beginner Roadmap</span>
+      <a href="./?utm_source=seo&utm_medium=guide&utm_campaign=learn-palestinian-arabic-beginners">Farouq Murtaja</a> / <span>Complete beginner roadmap</span>
     </nav>
     <section class="hero">
-      <span class="eyebrow">Complete Beginner Roadmap</span>
-      <h1>How to Learn Spoken Palestinian Arabic Online as a Complete Beginner</h1>
-      <p class="lead">Many English speakers put off learning Arabic because they think they must spend months memorizing the alphabet first. With 1-on-1 spoken lessons built around structured vocabulary sheets, audio dialogues, and step-by-step explanations in clear English, you can start holding real mini-conversations in your first month.</p>
-      <a class="btn btn--primary" href="./?utm_source=seo&utm_medium=guide&utm_campaign=learn-palestinian-arabic-beginners">Book Your Free 1-on-1 Trial Lesson →</a>
+      <span class="topic-tag">Complete beginner roadmap</span>
+      <h1>How to Learn Spoken Palestinian Arabic Online from Zero</h1>
+      <p class="lead">You do not need to memorize the Arabic alphabet for months before saying your first sentence. With 1-on-1 spoken lessons built around structured vocabulary sheets, audio dialogues, and step-by-step explanations in clear English, complete beginners start holding real mini-conversations in their first four weeks.</p>
+      <div class="hero-actions">
+        <a class="btn btn--primary" href="./?utm_source=seo&utm_medium=guide&utm_campaign=learn-palestinian-arabic-beginners">Book Your Free 1-on-1 Trial</a>
+        <span class="hero-note">No credit card required. Slots convert to your local timezone.</span>
+      </div>
     </section>
     
-    <article class="card">
-      <h2>Your First 4 Weeks in Spoken Palestinian Arabic</h2>
-      <div class="roadmap-grid">
+    <section class="section">
+      <h2>A realistic 4-week beginner path</h2>
+      <div class="roadmap">
         <div class="roadmap-step">
-          <strong>Week 1: Greetings &amp; Introductions</strong>
-          Greet people naturally, introduce yourself, say where you are from, and respond warmly using everyday Palestinian expressions.
+          <strong>Week 1: Warm greetings</strong>
+          <p>Introduce yourself, share where you are from, and respond naturally using everyday Palestinian expressions.</p>
         </div>
         <div class="roadmap-step">
-          <strong>Week 2: Present Tense &amp; Daily Life</strong>
-          Master the essential <em>biddi</em> ("I want") and <em>b-</em> present verbs so you can talk about your day, food, work, and hobbies.
+          <strong>Week 2: Daily verbs</strong>
+          <p>Use <em>biddi</em> ("I want") and everyday <em>b-</em> present-tense verbs to talk about food, work, and routines.</p>
         </div>
         <div class="roadmap-step">
-          <strong>Week 3: Questions &amp; Real Scenarios</strong>
-          Ask questions naturally (<em>shu, wein, emta, leish</em>), order food, navigate conversations, and handle polite small talk.
+          <strong>Week 3: Real questions</strong>
+          <p>Ask natural questions (<em>shu, wein, emta, leish</em>), order coffee or meals, and handle friendly small talk.</p>
         </div>
         <div class="roadmap-step">
-          <strong>Week 4: Guided 10-Minute Conversations</strong>
-          Combine everything into real back-and-forth dialogues with gentle pronunciation coaching and custom review notes.
+          <strong>Week 4: Guided dialogues</strong>
+          <p>Put everything together in 10-minute spoken dialogues with gentle pronunciation feedback and review notes.</p>
         </div>
       </div>
-    </article>
-    <article class="card">
-      <h2>How 1-on-1 Online Lessons Work</h2>
-      <ul>
-        <li><strong>Free First Trial Lesson:</strong> Meet Farouq Murtaja on Google Meet, test your level, learn your first real phrases, and get a tailored study plan.</li>
-        <li><strong>Automatic Local Timezone:</strong> Every available slot on the calendar converts to your own local time automatically — zero timezone math.</li>
-        <li><strong>Flexible 12-Hour Policy:</strong> Reschedule or cancel any lesson for free up to 12 hours before start time directly from your student dashboard.</li>
-        <li><strong>Built for English Speakers:</strong> Clear English explanations whenever needed, transliteration support at the start, and optional Arabic script reading at your own pace.</li>
-      </ul>
-      <p style="margin-top:16px;"><a href="./?utm_source=seo&utm_medium=guide&utm_campaign=learn-palestinian-arabic-beginners" style="color:var(--primary);font-weight:700;">Check live available times in your timezone →</a></p>
-    </article>
-        
-    <section class="cta-box">
-      <h2>Practice Spoken Palestinian Arabic Live with Farouq Murtaja</h2>
-      <p>Start speaking real Palestinian Arabic from lesson one. Pick a slot in your local timezone, get an instant Google Meet link, and access Palestinian Arabic Lab study materials.</p>
-      <a class="btn btn--white" href="./?utm_source=seo&utm_medium=guide&utm_campaign=learn-palestinian-arabic-beginners">🎁 Book Your Free Trial (No Credit Card) →</a>
     </section>
-    <section class="card">
-      <h2>More Free Palestinian Arabic Guides</h2>
-      <div class="related">
+    <section class="section">
+      <h2>What to expect in your 1-on-1 lessons</h2>
+      <ul class="benefit-list">
+        <li><strong>Free first trial lesson:</strong> Meet Farouq Murtaja on Google Meet, practice your first real phrases, and build a clear plan for your pace.</li>
+        <li><strong>Automatic local timezone:</strong> Every open time on the booking calendar converts to your timezone automatically.</li>
+        <li><strong>Flexible 12-hour policy:</strong> Reschedule or cancel any lesson for free up to 12 hours before start time.</li>
+        <li><strong>Clear English support:</strong> Transliteration and plain English explanations from day one, with optional Arabic reading whenever you are ready.</li>
+      </ul>
+      <p style="margin-top:18px;"><a href="./?utm_source=seo&utm_medium=guide&utm_campaign=learn-palestinian-arabic-beginners" style="font-weight:700;">See live available times in your local timezone</a>.</p>
+    </section>
+        
+    <section class="cta-band">
+      <h2>Practice Spoken Palestinian Arabic Live with Farouq Murtaja</h2>
+      <p>Start speaking real Palestinian Arabic from lesson one. Pick a slot in your local timezone, receive an instant Google Meet link, and access Palestinian Arabic Lab study notes.</p>
+      <a class="btn btn--light" href="./?utm_source=seo&utm_medium=guide&utm_campaign=learn-palestinian-arabic-beginners">Book Your Free Trial Lesson</a>
+    </section>
+    <section class="related-box">
+      <h2>Continue reading</h2>
+      <div class="related-links">
         <a class="btn btn--outline" href="palestinian-arabic-phrases.html">20 Essential Palestinian Phrases</a>
         <a class="btn btn--outline" href="palestinian-vs-levantine-arabic.html">Palestinian vs. Levantine & MSA</a>
-        <a class="btn btn--outline" href="./">View Farouq Murtaja's Schedule &amp; Reviews</a>
+        <a class="btn btn--outline" href="./?utm_source=seo&utm_medium=guide&utm_campaign=learn-palestinian-arabic-beginners">See Farouq Murtaja's Schedule &amp; Reviews</a>
       </div>
     </section>
   </main>
