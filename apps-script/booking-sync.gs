@@ -1798,7 +1798,10 @@ function processCalendarSynchronization() {
       ensureLegacyPendingNotificationJobs_(config, doc);
       const bookingId = firestoreDocId_(doc);
       const currentAttempts = fsNumber_(doc, 'calendarSyncAttempts') || 0;
-      if (fsString_(doc, 'calendarSyncState') === 'externally-deleted') return;
+      const syncState = fsString_(doc, 'calendarSyncState');
+      if (syncState === 'externally-deleted' || syncState === 'requires-review') return;
+      if (fsString_(doc, 'status') === 'canceled' && !fsBool_(doc, 'calendarDeletePending') && syncState === 'deleted') return;
+      if (fsNumber_(doc, 'calendarNextRetryAt') > Date.now()) return;
       if (currentAttempts >= MAX_CALENDAR_SYNC_ATTEMPTS) {
         patchCalendarSyncResult_(config, bookingId, {
           calendarSyncState: 'requires-review',
@@ -1807,7 +1810,6 @@ function processCalendarSynchronization() {
         });
         return;
       }
-      if (fsNumber_(doc, 'calendarNextRetryAt') > Date.now()) return;
       const attempts = currentAttempts + 1;
       try {
         if (fsString_(doc, 'status') === 'canceled' || fsBool_(doc, 'calendarDeletePending')) {
